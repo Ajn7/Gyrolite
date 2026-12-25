@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { IBM_Plex_Mono, Inter } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
+const plexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-mono",
+});
 
 export const metadata: Metadata = {
   title: "GYROLITe — Custom 3D T-Shirt Designer",
@@ -35,7 +40,7 @@ export default function RootLayout({
         <link rel="stylesheet" href={GOOGLE_FONTS} />
       </head>
       <body
-        className={`${inter.className} bg-neutral-50 text-neutral-900 antialiased`}
+        className={`${inter.variable} ${plexMono.variable} font-sans bg-white text-neutral-900 antialiased`}
       >
         {children}
       </body>

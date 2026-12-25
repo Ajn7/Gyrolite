@@ -34,14 +34,16 @@ export default function DesignsPage() {
     await refresh();
   };
 
+  const pad = (n: number) => String(n).padStart(2, "0");
+
   return (
-    <div className="min-h-[100dvh] bg-neutral-50">
-      <header className="flex h-14 items-center justify-between border-b border-neutral-200 bg-white px-4 sm:px-8">
-        <Link href="/" className="flex items-center gap-2 text-neutral-900">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-neutral-900 text-white">
-            <Shirt className="h-4 w-4" />
-          </span>
-          <span className="text-sm font-semibold tracking-tight">GYROLITe</span>
+    <div className="min-h-[100dvh] bg-white">
+      <header className="flex h-14 items-center justify-between border-b border-rule bg-white px-4 sm:px-8">
+        <Link
+          href="/"
+          className="text-sm font-bold uppercase tracking-[0.18em] text-neutral-900"
+        >
+          GYROLITe
         </Link>
         <Link href="/configurator">
           <Button variant="accent" size="sm">
@@ -51,28 +53,40 @@ export default function DesignsPage() {
         </Link>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-8">
-        <h1 className="text-2xl font-semibold tracking-tight text-neutral-900">
-          My Designs
-        </h1>
-        <p className="mt-1 text-sm text-neutral-500">
-          Your saved designs are stored locally in this browser.
-        </p>
+      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-8">
+        <div className="flex flex-col gap-4 border-b border-rule pb-6 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl">
+              My designs
+            </h1>
+            <p className="mt-3 flex flex-wrap gap-x-3 text-sm text-neutral-800 sm:text-base">
+              <span>Saved locally</span>
+              <span aria-hidden>/</span>
+              <span>This browser only</span>
+            </p>
+          </div>
+          <div className="shrink-0 sm:text-right">
+            <div className="text-xs font-bold uppercase tracking-wide sm:text-sm">
+              Design archive
+            </div>
+            <div className="meta mt-3 text-neutral-500">
+              {loading ? "—" : `${pad(designs.length)} designs`}
+            </div>
+          </div>
+        </div>
 
         {loading ? (
-          <div className="mt-10 text-sm text-neutral-400">Loading…</div>
+          <div className="meta mt-10 text-neutral-400">Loading…</div>
         ) : designs.length === 0 ? (
-          <div className="mt-10 flex flex-col items-center justify-center rounded-2xl border border-dashed border-neutral-200 py-20 text-center">
-            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-neutral-100 text-neutral-400">
-              <Shirt className="h-7 w-7" />
-            </span>
-            <h2 className="mt-4 text-lg font-medium text-neutral-800">
+          <div className="flex flex-col items-start py-20">
+            <span className="meta text-neutral-400">00</span>
+            <h2 className="mt-4 text-xl font-bold tracking-tight text-neutral-900">
               No designs yet
             </h2>
-            <p className="mt-1 max-w-xs text-sm text-neutral-500">
+            <p className="mt-2 max-w-xs text-sm text-neutral-500">
               Create your first custom shirt and it will show up here.
             </p>
-            <Link href="/configurator" className="mt-5">
+            <Link href="/configurator" className="mt-6">
               <Button variant="accent">
                 <Plus className="h-4 w-4" />
                 Start designing
@@ -80,69 +94,68 @@ export default function DesignsPage() {
             </Link>
           </div>
         ) : (
-          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {designs.map((d) => (
-              <div
-                key={d.id}
-                className="group overflow-hidden rounded-2xl border border-neutral-200 bg-white transition hover:shadow-md"
-              >
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-10 pt-8 sm:grid-cols-3 lg:grid-cols-5">
+            {designs.map((d, i) => (
+              <li key={d.id} className="group">
                 <Link href={`/configurator?id=${d.id}`}>
-                  <div
-                    className="flex aspect-[4/3] items-center justify-center"
-                    style={{ backgroundColor: d.shirtColor }}
-                  >
+                  <div className="flex aspect-square items-center justify-center bg-white">
                     {d.preview ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={d.preview}
                         alt={d.name}
-                        className="h-full w-full object-cover"
+                        className="h-full w-full object-contain transition group-hover:scale-[1.02]"
                       />
                     ) : (
-                      <Shirt className="h-12 w-12 text-black/20" />
+                      <Shirt
+                        className="h-16 w-16 text-neutral-200"
+                        strokeWidth={1}
+                      />
                     )}
                   </div>
                 </Link>
-                <div className="flex items-center justify-between gap-2 p-4">
-                  <div className="min-w-0">
-                    <div className="truncate text-sm font-medium text-neutral-900">
-                      {d.name}
-                    </div>
-                    <div className="mt-0.5 flex items-center gap-1.5 text-xs text-neutral-400">
-                      <span
-                        className="h-2.5 w-2.5 rounded-full ring-1 ring-black/10"
-                        style={{ backgroundColor: d.shirtColor }}
-                      />
-                      Updated {timeAgo(d.updatedAt)}
-                    </div>
+                <div className="mt-4 text-center">
+                  <div className="truncate text-sm font-semibold text-neutral-900">
+                    <span className="idx">{pad(i + 1)}</span>
+                    {d.name}
                   </div>
-                  <div className="flex shrink-0 items-center gap-1">
-                    <Link
-                      href={`/configurator?id=${d.id}`}
-                      title="Edit"
-                      className="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-500 hover:bg-neutral-100"
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </Link>
-                    <button
-                      title="Duplicate"
-                      onClick={() => duplicate(d.id)}
-                      className="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-500 hover:bg-neutral-100"
-                    >
-                      <Copy className="h-4 w-4" />
-                    </button>
-                    <button
-                      title="Delete"
-                      onClick={() => setToDelete(d)}
-                      className="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-500 hover:bg-neutral-100 hover:text-red-500"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                  <div className="meta mt-1.5 flex items-center justify-center gap-1.5 text-[10px] text-neutral-400">
+                    <span
+                      className="h-2 w-2 rounded-full ring-1 ring-black/10"
+                      style={{ backgroundColor: d.shirtColor }}
+                    />
+                    {timeAgo(d.updatedAt)}
                   </div>
                 </div>
-              </div>
+                <div className="mt-3 flex justify-center border-t border-rule pt-2 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
+                  <Link
+                    href={`/configurator?id=${d.id}`}
+                    title="Edit"
+                    aria-label={`Edit ${d.name}`}
+                    className="flex h-8 w-8 items-center justify-center text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                  </Link>
+                  <button
+                    title="Duplicate"
+                    aria-label={`Duplicate ${d.name}`}
+                    onClick={() => duplicate(d.id)}
+                    className="flex h-8 w-8 items-center justify-center text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    title="Delete"
+                    aria-label={`Delete ${d.name}`}
+                    onClick={() => setToDelete(d)}
+                    className="flex h-8 w-8 items-center justify-center text-neutral-500 hover:bg-neutral-100 hover:text-red-600"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </main>
 

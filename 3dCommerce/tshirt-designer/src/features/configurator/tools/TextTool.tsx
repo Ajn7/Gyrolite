@@ -23,7 +23,7 @@ export function TextTool() {
         <Type className="h-4 w-4" />
         Add a text layer
       </Button>
-      <div className="rounded-lg bg-neutral-50 p-3 text-xs text-neutral-500">
+      <div className="bg-neutral-50 p-3 text-xs text-neutral-500">
         Tip: select any text layer to change its font, size, colour, alignment,
         spacing and more.
       </div>

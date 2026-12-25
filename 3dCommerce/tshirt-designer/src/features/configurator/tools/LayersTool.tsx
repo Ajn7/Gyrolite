@@ -38,7 +38,7 @@ export function LayersTool() {
       </div>
 
       {layers.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-neutral-200 p-6 text-center text-xs text-neutral-400">
+        <div className="border border-dashed border-neutral-200 p-6 text-center text-xs text-neutral-400">
           No layers yet. Add an image or text to get started.
         </div>
       ) : (
@@ -59,15 +59,15 @@ export function LayersTool() {
                 }}
                 onClick={() => selectLayer(layer.id)}
                 className={cn(
-                  "group flex items-center gap-2 rounded-lg border p-2 transition",
+                  "group flex items-center gap-2 border p-2 transition",
                   selected
-                    ? "border-indigo-400 bg-indigo-50/60"
+                    ? "border-neutral-900 bg-neutral-100/60"
                     : "border-neutral-200 hover:bg-neutral-50",
                   !layer.visible && "opacity-50",
                 )}
               >
                 <GripVertical className="h-4 w-4 shrink-0 cursor-grab text-neutral-300" />
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-neutral-100 text-neutral-500">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center bg-neutral-100 text-neutral-500">
                   {layer.kind === "text" ? (
                     <Type className="h-3.5 w-3.5" />
                   ) : (
@@ -87,7 +87,7 @@ export function LayersTool() {
                     onKeyDown={(e) => {
                       if (e.key === "Enter") (e.target as HTMLInputElement).blur();
                     }}
-                    className="min-w-0 flex-1 rounded border border-indigo-300 px-1 text-xs outline-none"
+                    className="min-w-0 flex-1 border border-neutral-400 px-1 text-xs outline-none"
                   />
                 ) : (
                   <span
@@ -156,7 +156,7 @@ function IconToggle({
         e.stopPropagation();
         onClick();
       }}
-      className="flex h-6 w-6 items-center justify-center rounded text-neutral-500 hover:bg-neutral-200"
+      className="flex h-6 w-6 items-center justify-center text-neutral-500 hover:bg-neutral-200"
     >
       {children}
     </button>

@@ -24,13 +24,13 @@ export function ProductTool() {
             <div
               key={p.id}
               className={cn(
-                "flex items-center gap-3 rounded-xl border p-3 transition",
+                "flex items-center gap-3 border p-3 transition",
                 active
-                  ? "border-indigo-400 bg-indigo-50/60"
+                  ? "border-neutral-900 bg-neutral-100/60"
                   : "border-neutral-200",
               )}
             >
-              <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-neutral-900 text-white">
+              <div className="flex h-11 w-11 items-center justify-center bg-neutral-900 text-white">
                 <Shirt className="h-5 w-5" />
               </div>
               <div className="min-w-0 flex-1">
@@ -41,12 +41,12 @@ export function ProductTool() {
                   Front &amp; back printing
                 </div>
               </div>
-              {active && <Check className="h-4 w-4 text-indigo-600" />}
+              {active && <Check className="h-4 w-4 text-neutral-900" />}
             </div>
           );
         })}
       </div>
-      <div className="rounded-lg bg-neutral-50 p-3 text-xs text-neutral-500">
+      <div className="bg-neutral-50 p-3 text-xs text-neutral-500">
         More styles — hoodies, long sleeves and sleeve printing — are coming
         soon.
       </div>

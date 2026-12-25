@@ -6,6 +6,7 @@ import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { textureBridge } from "../engine/textureBridge";
 import { sceneCapture } from "../engine/sceneCapture";
+import { reshapeGarment } from "../geometry/reshapeGarment";
 import type { ProductConfig, ShirtSide } from "../types";
 
 /** Subscribe to the live CanvasTexture for a side. */
@@ -39,6 +40,35 @@ export function ShirtModel({ product, color }: ShirtModelProps) {
     });
     return found;
   }, [scene]);
+
+  // Apply the product's fit (e.g. oversized cut) to a copy of the geometry so
+  // the cached GLB stays untouched. Original normals are kept: recomputing
+  // them would expose hard seams along the mesh's UV splits.
+  const geometry = useMemo<THREE.BufferGeometry | null>(() => {
+    if (!source) return null;
+    if (!product.fit) return source.geometry;
+    const reshaped = source.geometry.clone();
+    const pos = reshaped.getAttribute("position");
+    const flat = new Float32Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i++) {
+      flat[i * 3] = pos.getX(i);
+      flat[i * 3 + 1] = pos.getY(i);
+      flat[i * 3 + 2] = pos.getZ(i);
+    }
+    reshaped.setAttribute(
+      "position",
+      new THREE.BufferAttribute(reshapeGarment(flat, product.fit), 3),
+    );
+    reshaped.computeBoundingBox();
+    reshaped.computeBoundingSphere();
+    return reshaped;
+  }, [source, product.fit]);
+
+  useEffect(() => {
+    return () => {
+      if (geometry && geometry !== source?.geometry) geometry.dispose();
+    };
+  }, [geometry, source]);
 
   // Clone the material so recolouring never mutates the cached GLB. Keep the
   // original maps/normals so fabric folds and shading survive the tint.
@@ -78,7 +108,7 @@ export function ShirtModel({ product, color }: ShirtModelProps) {
   const frontDecal = product.decals.find((d) => d.side === "front");
   const backDecal = product.decals.find((d) => d.side === "back");
 
-  if (!source || !material) return null;
+  if (!geometry || !material) return null;
 
   return (
     <group
@@ -87,7 +117,7 @@ export function ShirtModel({ product, color }: ShirtModelProps) {
       dispose={null}
     >
       <mesh
-        geometry={source.geometry}
+        geometry={geometry}
         material={material}
         castShadow
         receiveShadow

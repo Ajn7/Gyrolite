@@ -38,16 +38,16 @@ export function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-white/70 p-4"
       role="dialog"
       aria-modal="true"
       onClick={onCancel}
     >
       <div
-        className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl"
+        className="w-full max-w-sm border border-neutral-900 bg-white p-6"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 className="text-lg font-semibold text-neutral-900">{title}</h2>
+        <h2 className="text-lg font-bold tracking-tight text-neutral-900">{title}</h2>
         {description && (
           <p className="mt-2 text-sm text-neutral-500">{description}</p>
         )}

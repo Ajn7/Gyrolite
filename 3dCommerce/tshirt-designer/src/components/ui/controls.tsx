@@ -14,7 +14,9 @@ export function Field({
 }) {
   return (
     <label className={cn("block space-y-1.5", className)}>
-      <span className="text-xs font-medium text-neutral-500">{label}</span>
+      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-500">
+        {label}
+      </span>
       {children}
     </label>
   );
@@ -27,7 +29,7 @@ export function TextInput(
     <input
       {...props}
       className={cn(
-        "h-9 w-full rounded-lg border border-neutral-200 bg-white px-3 text-sm text-neutral-800 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100",
+        "h-9 w-full border border-neutral-300 bg-white px-3 text-sm text-neutral-800 outline-none transition focus:border-neutral-900",
         props.className,
       )}
     />
@@ -41,7 +43,7 @@ export function TextArea(
     <textarea
       {...props}
       className={cn(
-        "w-full resize-none rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-800 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100",
+        "w-full resize-none border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-800 outline-none transition focus:border-neutral-900",
         props.className,
       )}
     />
@@ -55,7 +57,7 @@ export function Select(
     <select
       {...props}
       className={cn(
-        "h-9 w-full rounded-lg border border-neutral-200 bg-white px-2.5 text-sm text-neutral-800 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100",
+        "h-9 w-full border border-neutral-300 bg-white px-2.5 text-sm text-neutral-800 outline-none transition focus:border-neutral-900",
         props.className,
       )}
     />
@@ -90,7 +92,7 @@ export function Slider({
       onChange={(e) => onChange(Number(e.target.value))}
       onPointerUp={onCommit}
       onKeyUp={onCommit}
-      className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-neutral-200 accent-indigo-600"
+      className="h-px w-full cursor-pointer appearance-none bg-neutral-300 accent-neutral-900"
     />
   );
 }

@@ -18,7 +18,7 @@ const Configurator = dynamic(
 
 function FullscreenLoader() {
   return (
-    <div className="flex h-[100dvh] items-center justify-center bg-neutral-50 text-neutral-400">
+    <div className="flex h-[100dvh] items-center justify-center bg-white text-neutral-400">
       <Loader2 className="h-7 w-7 animate-spin" />
     </div>
   );

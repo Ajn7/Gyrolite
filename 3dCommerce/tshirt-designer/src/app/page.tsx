@@ -2,17 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Box,
-  Layers,
-  MousePointerClick,
-  Palette,
-  Shirt,
-  Sparkles,
-  Type,
-  UploadCloud,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
 const HeroShirt = dynamic(
@@ -21,21 +11,87 @@ const HeroShirt = dynamic(
   { ssr: false },
 );
 
+const pad = (n: number) => String(n).padStart(2, "0");
+
+const STEPS = [
+  {
+    title: "Pick your base",
+    body: "Choose a cut and a fabric colour from the curated palette.",
+  },
+  {
+    title: "Add your art",
+    body: "Upload logos or images and place them in the print area.",
+  },
+  {
+    title: "Preview in 3D",
+    body: "Every change wraps onto the shirt live, from every angle.",
+  },
+];
+
+const FEATURES = [
+  { title: "Text & fonts", body: "Eight typefaces, full styling and alignment." },
+  { title: "Layers", body: "Reorder, lock, hide and rename every element." },
+  { title: "Front & back", body: "Design both sides independently." },
+  { title: "Live 3D texture", body: "Zero-lag updates, no fake previews." },
+];
+
+/** Sheet header: bold title, slash-separated spec line, mono meta on the right. */
+function SheetHeader({
+  title,
+  specs,
+  label,
+  meta,
+  as: Tag = "h2",
+}: {
+  title: React.ReactNode;
+  specs: string[];
+  label: string;
+  meta: string;
+  as?: "h1" | "h2";
+}) {
+  return (
+    <div className="border-b border-rule pb-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <Tag
+            className={
+              Tag === "h1"
+                ? "text-balance text-4xl font-bold tracking-tight sm:text-5xl"
+                : "text-2xl font-bold tracking-tight sm:text-3xl"
+            }
+          >
+            {title}
+          </Tag>
+          <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm text-neutral-800 sm:text-base">
+            {specs.map((s, i) => (
+              <span key={s} className="flex gap-3">
+                {i > 0 && <span aria-hidden>/</span>}
+                {s}
+              </span>
+            ))}
+          </p>
+        </div>
+        <div className="shrink-0 sm:text-right">
+          <div className="text-xs font-bold uppercase tracking-wide sm:text-sm">
+            {label}
+          </div>
+          <div className="meta mt-3 text-neutral-500">{meta}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function LandingPage() {
   return (
     <div className="min-h-[100dvh] bg-white text-neutral-900">
       {/* Nav */}
-      <header className="sticky top-0 z-20 border-b border-neutral-100 bg-white/80 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
-          <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-neutral-900 text-white">
-              <Shirt className="h-4 w-4" />
-            </span>
-            <span className="text-base font-semibold tracking-tight">
-              GYROLITe
-            </span>
-          </div>
-          <nav className="hidden items-center gap-8 text-sm text-neutral-600 md:flex">
+      <header className="sticky top-0 z-20 border-b border-rule bg-white">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-5 sm:px-8">
+          <span className="text-sm font-bold uppercase tracking-[0.18em]">
+            GYROLITe
+          </span>
+          <nav className="hidden items-center gap-8 text-[13px] font-medium text-neutral-500 md:flex">
             <a href="#how" className="hover:text-neutral-900">
               How it works
             </a>
@@ -55,20 +111,20 @@ export default function LandingPage() {
       </header>
 
       {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 py-12 sm:px-8 lg:grid-cols-2 lg:py-20">
+      <section className="mx-auto max-w-7xl px-5 pt-10 sm:px-8 sm:pt-14">
+        <SheetHeader
+          as="h1"
+          title="Design your own T-shirt"
+          specs={["Upload artwork", "Add text", "Pick a colour", "Preview in 3D"]}
+          label="3D Configurator"
+          meta="Front / Back / 360°"
+        />
+
+        <div className="grid items-center gap-10 py-10 lg:grid-cols-[1fr_1.4fr]">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1 text-xs font-medium text-neutral-600">
-              <Sparkles className="h-3.5 w-3.5 text-indigo-500" />
-              Real-time 3D product configurator
-            </div>
-            <h1 className="mt-5 text-balance text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
-              Design a shirt you can{" "}
-              <span className="text-indigo-600">actually see</span>.
-            </h1>
-            <p className="mt-5 max-w-md text-lg text-neutral-500">
-              Upload artwork, add text, pick your colour, and watch it wrap onto
-              a realistic 3D shirt — live, from every angle.
+            <p className="max-w-sm text-lg leading-relaxed text-neutral-600">
+              Place your artwork, set the type, choose the fabric, and watch it
+              wrap onto a realistic 3D shirt as you work.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link href="/configurator">
@@ -85,105 +141,86 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <div className="relative h-[360px] rounded-3xl bg-gradient-to-b from-neutral-50 to-neutral-100 sm:h-[460px]">
-            <HeroShirt />
-            <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-white/70 px-3 py-1 text-xs font-medium text-neutral-500 backdrop-blur">
-              <MousePointerClick className="mr-1 inline h-3.5 w-3.5" />
-              Drag to rotate
+          <figure>
+            <div className="relative h-[360px] bg-[#cdc5c0] sm:h-[480px]">
+              <HeroShirt />
             </div>
-          </div>
+            <figcaption className="mt-4 flex items-center justify-between border-t border-rule pt-4 text-sm font-semibold">
+              <span>
+                <span className="idx">01</span>Drag to rotate
+              </span>
+              <span className="meta font-normal text-neutral-500">
+                Live preview
+              </span>
+            </figcaption>
+          </figure>
         </div>
       </section>
 
       {/* How it works */}
-      <section id="how" className="border-t border-neutral-100 bg-neutral-50">
-        <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            Three steps to your shirt
-          </h2>
-          <div className="mt-8 grid gap-5 sm:grid-cols-3">
-            {[
-              {
-                icon: Palette,
-                title: "Pick your base",
-                body: "Choose from a curated palette of premium fabric colours.",
-              },
-              {
-                icon: UploadCloud,
-                title: "Add your art",
-                body: "Upload logos or images and drop them into the print area.",
-              },
-              {
-                icon: Box,
-                title: "Preview in 3D",
-                body: "See every change wrap onto a realistic shirt in real time.",
-              },
-            ].map((s) => (
-              <div
-                key={s.title}
-                className="rounded-2xl border border-neutral-200 bg-white p-6"
-              >
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-neutral-900 text-white">
-                  <s.icon className="h-5 w-5" />
-                </span>
-                <h3 className="mt-4 font-medium">{s.title}</h3>
-                <p className="mt-1 text-sm text-neutral-500">{s.body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
+      <section id="how" className="mx-auto max-w-7xl px-5 py-16 sm:px-8">
+        <SheetHeader
+          title="Three steps to your shirt"
+          specs={["No account", "Runs in your browser"]}
+          label="Process"
+          meta={`${pad(STEPS.length)} steps`}
+        />
+        <ol className="grid sm:grid-cols-3">
+          {STEPS.map((s, i) => (
+            <li
+              key={s.title}
+              className="border-b border-rule py-8 sm:border-b-0 sm:pr-8 sm:[&:not(:first-child)]:border-l sm:[&:not(:first-child)]:pl-8"
+            >
+              <div className="meta text-neutral-400">{pad(i + 1)}</div>
+              <h3 className="mt-6 text-lg font-bold tracking-tight">
+                {s.title}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-neutral-500">
+                {s.body}
+              </p>
+            </li>
+          ))}
+        </ol>
       </section>
 
       {/* Features */}
-      <section id="features" className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
-        <h2 className="text-2xl font-semibold tracking-tight">
-          A proper design tool
-        </h2>
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            {
-              icon: Type,
-              title: "Text & fonts",
-              body: "Eight fonts, full styling and alignment.",
-            },
-            {
-              icon: Layers,
-              title: "Layers",
-              body: "Reorder, lock, hide and rename every element.",
-            },
-            {
-              icon: Shirt,
-              title: "Front & back",
-              body: "Design both sides independently.",
-            },
-            {
-              icon: Box,
-              title: "Live 3D texture",
-              body: "Zero-lag updates, no fake previews.",
-            },
-          ].map((f) => (
-            <div
+      <section id="features" className="mx-auto max-w-7xl px-5 pb-16 sm:px-8">
+        <SheetHeader
+          title="A proper design tool"
+          specs={["Layers", "Typography", "Two-sided print"]}
+          label="Specification"
+          meta={`${pad(FEATURES.length)} features`}
+        />
+        <ul className="grid sm:grid-cols-2 lg:grid-cols-4">
+          {FEATURES.map((f, i) => (
+            <li
               key={f.title}
-              className="rounded-2xl border border-neutral-200 p-6 transition hover:shadow-sm"
+              className="border-b border-rule py-8 lg:border-b-0 lg:pr-6 lg:[&:not(:first-child)]:border-l lg:[&:not(:first-child)]:pl-6"
             >
-              <f.icon className="h-5 w-5 text-indigo-600" />
-              <h3 className="mt-4 font-medium">{f.title}</h3>
-              <p className="mt-1 text-sm text-neutral-500">{f.body}</p>
-            </div>
+              <h3 className="text-[15px] font-semibold">
+                <span className="idx">{pad(i + 1)}</span>
+                {f.title}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-neutral-500">
+                {f.body}
+              </p>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
       {/* CTA */}
-      <section className="border-t border-neutral-100">
-        <div className="mx-auto max-w-6xl px-5 py-16 text-center sm:px-8">
-          <h2 className="text-balance text-3xl font-semibold tracking-tight">
-            Ready to make something yours?
-          </h2>
-          <p className="mx-auto mt-3 max-w-md text-neutral-500">
-            No account needed. Start designing in your browser right now.
-          </p>
-          <Link href="/configurator" className="mt-7 inline-block">
+      <section className="border-t border-rule">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-5 py-14 sm:flex-row sm:items-center sm:px-8">
+          <div>
+            <h2 className="text-balance text-3xl font-bold tracking-tight">
+              Ready to make something yours?
+            </h2>
+            <p className="mt-2 text-neutral-500">
+              Start designing in your browser right now.
+            </p>
+          </div>
+          <Link href="/configurator">
             <Button variant="accent" size="lg">
               Create your shirt
               <ArrowRight className="h-4 w-4" />
@@ -192,8 +229,11 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <footer className="border-t border-neutral-100 py-8 text-center text-xs text-neutral-400">
-        GYROLITe · A premium 3D custom apparel designer
+      <footer className="border-t border-rule">
+        <div className="meta mx-auto flex max-w-7xl justify-between px-5 py-6 text-neutral-400 sm:px-8">
+          <span>GYROLITe</span>
+          <span>3D apparel designer</span>
+        </div>
       </footer>
     </div>
   );

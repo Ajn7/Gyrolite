@@ -1,4 +1,5 @@
 import type { ProductConfig, ShirtColorOption } from "../types";
+import type { FitProfile } from "../geometry/reshapeGarment";
 
 /** Curated fabric colour palette shared across products. */
 export const DEFAULT_COLORS: ShirtColorOption[] = [
@@ -13,16 +14,32 @@ export const DEFAULT_COLORS: ShirtColorOption[] = [
 ];
 
 /**
- * The classic unisex tee. Decal placements are tuned for the bundled
+ * Oversized cut tuned for the bundled shirt.glb: boxy body, dropped shoulders
+ * and wide sleeves that hang to the elbow. Values are model units.
+ */
+export const OVERSIZED_FIT: FitProfile = {
+  bodyWidth: 1.3,
+  armpitX: 0.13,
+  armpitY: -0.02,
+  blendWidth: 0.05,
+  sleeveAnchor: [0.17, 0.1, -0.02],
+  sleeveAxis: [0.65, -0.76],
+  sleeveLength: 1.6,
+  sleeveWidth: 1.4,
+  sleeveWidthRamp: 0.05,
+};
+
+/**
+ * The oversized unisex tee (id kept as "classic-tee" so saved designs load). Decal placements are tuned for the bundled
  * shirt.glb whose mesh faces +Z. Values are model units after `model.scale`.
  */
 export const CLASSIC_TEE: ProductConfig = {
   id: "classic-tee",
-  name: "Classic Unisex Tee",
+  name: "Oversized Tee",
   slug: "classic-tee",
   modelUrl: "/models/shirt.glb",
   thumbnail: "/models/shirt.glb",
-  defaultColor: "#f4f4f5",
+  defaultColor: "#1c1c1e",
   availableColors: DEFAULT_COLORS,
   printableAreas: [
     { side: "front", x: 0.12, y: 0.1, width: 0.76, height: 0.8 },
@@ -43,10 +60,11 @@ export const CLASSIC_TEE: ProductConfig = {
     },
   ],
   cameraPresets: [
-    { view: "front", position: [0, -0.02, 1.3], target: [0, -0.02, 0] },
-    { view: "back", position: [0, -0.02, -1.3], target: [0, -0.02, 0] },
-    { view: "left", position: [-1.3, -0.02, 0.02], target: [0, -0.02, 0] },
-    { view: "right", position: [1.3, -0.02, 0.02], target: [0, -0.02, 0] },
+    // Framed to show the whole floating shirt plus its ground shadow.
+    { view: "front", position: [0, -0.1, 1.9], target: [0, -0.1, 0] },
+    { view: "back", position: [0, -0.1, -1.9], target: [0, -0.1, 0] },
+    { view: "left", position: [-1.9, -0.1, 0.02], target: [0, -0.1, 0] },
+    { view: "right", position: [1.9, -0.1, 0.02], target: [0, -0.1, 0] },
   ],
   model: {
     scale: 1,
@@ -54,6 +72,7 @@ export const CLASSIC_TEE: ProductConfig = {
     roughness: 0.8,
     metalness: 0.05,
   },
+  fit: OVERSIZED_FIT,
 };
 
 export const PRODUCTS: ProductConfig[] = [CLASSIC_TEE];

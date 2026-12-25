@@ -26,29 +26,33 @@ export function ViewControls() {
   };
 
   return (
-    <div className="flex items-center gap-1 rounded-full border border-neutral-200 bg-white/90 p-1 shadow-sm backdrop-blur">
-      {VIEWS.map(({ view, label }) => (
+    <div className="flex items-stretch border border-neutral-900 bg-white">
+      {VIEWS.map(({ view, label }, i) => (
         <button
           key={view}
           onClick={() => onSelect(view)}
+          aria-pressed={cameraView === view}
           className={cn(
-            "rounded-full px-3.5 py-1.5 text-xs font-medium transition sm:px-4",
+            "flex items-baseline px-3 py-2 text-xs font-semibold transition sm:px-4",
+            i > 0 && "border-l border-neutral-200",
             cameraView === view
               ? "bg-neutral-900 text-white"
-              : "text-neutral-600 hover:bg-neutral-100",
+              : "text-neutral-700 hover:bg-neutral-100",
           )}
         >
+          <span className="idx hidden opacity-60 sm:inline">
+            {String(i + 1).padStart(2, "0")}
+          </span>
           {label}
         </button>
       ))}
-      <div className="mx-0.5 h-5 w-px bg-neutral-200" />
       <button
         onClick={resetCamera}
         title="Reset camera"
         aria-label="Reset camera"
-        className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-600 hover:bg-neutral-100"
+        className="flex w-9 items-center justify-center border-l border-neutral-200 text-neutral-700 hover:bg-neutral-100"
       >
-        <RotateCcw className="h-4 w-4" />
+        <RotateCcw className="h-3.5 w-3.5" />
       </button>
     </div>
   );

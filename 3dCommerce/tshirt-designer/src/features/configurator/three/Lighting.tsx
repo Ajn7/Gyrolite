@@ -40,14 +40,14 @@ export function Lighting() {
           intensity={1}
           position={[-3, 1, 2]}
           scale={[3, 4, 1]}
-          color="#eef2ff"
+          color="#ffffff"
         />
         <Lightformer
           form="ring"
           intensity={0.8}
           position={[4, 2, -2]}
           scale={[3, 3, 1]}
-          color="#fff5e6"
+          color="#ffffff"
         />
       </Environment>
     </>

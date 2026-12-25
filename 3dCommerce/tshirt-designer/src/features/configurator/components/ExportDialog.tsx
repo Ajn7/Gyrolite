@@ -20,18 +20,18 @@ export function ExportDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-white/70 p-4"
       role="dialog"
       aria-modal="true"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl"
+        className="w-full max-w-2xl border border-neutral-900 bg-white p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-neutral-900">
+            <h2 className="text-lg font-bold tracking-tight text-neutral-900">
               Export previews
             </h2>
             <p className="text-sm text-neutral-500">
@@ -40,7 +40,7 @@ export function ExportDialog({
           </div>
           <button
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-neutral-500 hover:bg-neutral-100"
+            className="flex h-9 w-9 items-center justify-center text-neutral-500 hover:bg-neutral-100"
             aria-label="Close"
           >
             <X className="h-5 w-5" />
@@ -50,7 +50,7 @@ export function ExportDialog({
         <div className="mt-5 grid grid-cols-2 gap-4">
           {(["front", "back"] as const).map((side) => (
             <div key={side} className="space-y-2">
-              <div className="aspect-square overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50">
+              <div className="aspect-square overflow-hidden border border-neutral-200 bg-neutral-50">
                 {images[side] ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img

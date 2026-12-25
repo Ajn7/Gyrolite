@@ -7,9 +7,25 @@ body {
   height: 100%;
 }
 
-/* The app is a light, product-focused creative tool. */
+/*
+ * Garment-reference theme: white sheet, black ink, hairline rules,
+ * numbered captions and small monospace metadata. Black is the only accent.
+ */
+:root {
+  --background: #ffffff;
+  --foreground: #111111;
+  --rule: #e5e5e5;
+}
+
 body {
   -webkit-font-smoothing: antialiased;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+::selection {
+  background: #111111;
+  color: #ffffff;
 }
 
 /* Prevent the 3D canvas from generating a focus ring on interaction. */
@@ -21,25 +37,36 @@ canvas:focus {
   .text-balance {
     text-wrap: balance;
   }
+  /* Small uppercase monospace metadata, e.g. "10 VIEWS  /  01 OF 01". */
+  .meta {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  /* Numbered caption index, e.g. the "01" in "01  Front". */
+  .idx {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    margin-right: 0.75em;
+  }
 }
 
 /* Slightly larger range-slider thumb for touch targets. */
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  height: 16px;
-  width: 16px;
-  border-radius: 9999px;
-  background: #4f46e5;
+  height: 12px;
+  width: 12px;
+  background: #111111;
   cursor: pointer;
-  border: 2px solid #fff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  border: 0;
 }
 input[type="range"]::-moz-range-thumb {
-  height: 16px;
-  width: 16px;
-  border-radius: 9999px;
-  background: #4f46e5;
+  height: 12px;
+  width: 12px;
+  border-radius: 0;
+  background: #111111;
   cursor: pointer;
-  border: 2px solid #fff;
+  border: 0;
 }

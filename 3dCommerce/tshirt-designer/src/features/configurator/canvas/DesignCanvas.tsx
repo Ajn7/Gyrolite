@@ -92,7 +92,7 @@ export function DesignCanvas({
       style={{ width: displayWidth, height: displayHeight }}
     >
       {/* checkerboard-ish surface to hint transparency of the print area */}
-      <div className="absolute inset-0 rounded-lg bg-neutral-100 ring-1 ring-neutral-200" />
+      <div className="absolute inset-0 bg-neutral-100 ring-1 ring-neutral-200" />
 
       <div
         className="absolute left-0 top-0 origin-top-left"
@@ -131,7 +131,7 @@ function PrintableGuide({
 }) {
   return (
     <div
-      className="pointer-events-none absolute rounded-sm border border-dashed border-indigo-400/70"
+      className="pointer-events-none absolute border border-dashed border-neutral-900/70"
       style={{
         left: printable.x * displayWidth,
         top: printable.y * displayHeight,
@@ -139,7 +139,7 @@ function PrintableGuide({
         height: printable.height * displayHeight,
       }}
     >
-      <span className="absolute -top-5 left-0 text-[10px] font-medium uppercase tracking-wide text-indigo-400">
+      <span className="absolute -top-5 left-0 text-[10px] font-medium uppercase tracking-wide text-neutral-900">
         Print area
       </span>
     </div>

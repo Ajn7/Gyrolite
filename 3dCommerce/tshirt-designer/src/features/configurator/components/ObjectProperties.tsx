@@ -40,7 +40,7 @@ export function ObjectProperties() {
 
   if (!obj) {
     return (
-      <div className="rounded-xl border border-dashed border-neutral-200 p-6 text-center text-xs text-neutral-400">
+      <div className="border border-dashed border-neutral-200 p-6 text-center text-xs text-neutral-400">
         Select an object on the shirt to edit it.
       </div>
     );
@@ -107,7 +107,7 @@ export function ObjectProperties() {
         className="flex items-center gap-1.5 text-xs font-medium text-neutral-500 hover:text-neutral-800"
       >
         {lockAspect ? (
-          <Link2 className="h-3.5 w-3.5 text-indigo-500" />
+          <Link2 className="h-3.5 w-3.5 text-neutral-900" />
         ) : (
           <Link2Off className="h-3.5 w-3.5" />
         )}
@@ -231,13 +231,13 @@ function TextControls({
           </Select>
         </Field>
         <Field label="Colour">
-          <div className="flex h-9 items-center gap-2 rounded-lg border border-neutral-200 px-2">
+          <div className="flex h-9 items-center gap-2 border border-neutral-200 px-2">
             <input
               type="color"
               value={(obj.fill as string) ?? "#111111"}
               onChange={(e) => set({ fill: e.target.value }, false)}
               onBlur={pushHistory}
-              className="h-6 w-6 cursor-pointer rounded"
+              className="h-6 w-6 cursor-pointer"
             />
             <span className="text-xs uppercase text-neutral-500">
               {(obj.fill as string) ?? "#111111"}
@@ -350,7 +350,7 @@ function NumberInput({
       value={value}
       onChange={(e) => onChange(Number(e.target.value))}
       onBlur={onCommit}
-      className="h-9 w-full rounded-lg border border-neutral-200 bg-white px-3 text-sm text-neutral-800 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+      className="h-9 w-full border border-neutral-200 bg-white px-3 text-sm text-neutral-800 outline-none focus:border-neutral-900 focus:ring-2 focus:ring-neutral-200"
     />
   );
 }
@@ -369,7 +369,7 @@ function ToolBtn({
       title={title}
       aria-label={title}
       onClick={onClick}
-      className="flex h-9 items-center justify-center rounded-lg border border-neutral-200 text-neutral-600 hover:bg-neutral-50"
+      className="flex h-9 items-center justify-center border border-neutral-200 text-neutral-600 hover:bg-neutral-50"
     >
       {children}
     </button>
@@ -394,9 +394,9 @@ function ToggleBtn({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "flex h-9 w-9 items-center justify-center rounded-lg border transition",
+        "flex h-9 w-9 items-center justify-center border transition",
         active
-          ? "border-indigo-400 bg-indigo-50 text-indigo-600"
+          ? "border-neutral-900 bg-neutral-100 text-neutral-900"
           : "border-neutral-200 text-neutral-600 hover:bg-neutral-50",
       )}
     >

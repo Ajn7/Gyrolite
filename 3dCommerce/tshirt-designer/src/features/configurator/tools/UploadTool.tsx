@@ -101,16 +101,16 @@ export function UploadTool() {
           void handleFiles(e.dataTransfer.files);
         }}
         className={cn(
-          "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-8 text-center transition",
+          "flex cursor-pointer flex-col items-center justify-center gap-2 border-2 border-dashed p-8 text-center transition",
           dragging
-            ? "border-indigo-400 bg-indigo-50"
+            ? "border-neutral-900 bg-neutral-100"
             : "border-neutral-200 hover:border-neutral-300 hover:bg-neutral-50",
         )}
       >
         <UploadCloud
           className={cn(
             "h-8 w-8",
-            dragging ? "text-indigo-500" : "text-neutral-400",
+            dragging ? "text-neutral-900" : "text-neutral-400",
           )}
         />
         <div className="text-sm font-medium text-neutral-700">
@@ -128,7 +128,7 @@ export function UploadTool() {
       />
 
       {error && (
-        <div className="flex items-start gap-2 rounded-lg bg-red-50 p-3 text-xs text-red-600">
+        <div className="flex items-start gap-2 bg-red-50 p-3 text-xs text-red-600">
           <ImageOff className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>

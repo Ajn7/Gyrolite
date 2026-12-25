@@ -31,7 +31,7 @@ export function ColorTool() {
               className={cn(
                 "group relative aspect-square rounded-full ring-1 ring-inset ring-black/10 transition",
                 active
-                  ? "ring-2 ring-indigo-500 ring-offset-2"
+                  ? "ring-2 ring-neutral-900 ring-offset-2"
                   : "hover:scale-105",
               )}
               style={{ backgroundColor: c.hex }}
@@ -48,7 +48,7 @@ export function ColorTool() {
           );
         })}
       </div>
-      <div className="flex items-center gap-3 rounded-lg border border-neutral-200 p-3">
+      <div className="flex items-center gap-3 border border-neutral-200 p-3">
         <label
           className="h-9 w-9 shrink-0 cursor-pointer rounded-full ring-1 ring-black/10"
           style={{ backgroundColor: shirtColor }}

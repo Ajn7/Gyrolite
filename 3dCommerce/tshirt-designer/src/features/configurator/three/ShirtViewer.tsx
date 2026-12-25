@@ -9,6 +9,7 @@ import { textureBridge } from "../engine/textureBridge";
 import { Lighting } from "./Lighting";
 import { ShirtModel } from "./ShirtModel";
 import { CameraController } from "./CameraController";
+import { STUDIO_BACKDROP } from "./studio";
 
 /** Wire R3F's invalidate() into the texture bridge for on-demand rendering. */
 function InvalidateBridge() {
@@ -43,7 +44,7 @@ class ModelErrorBoundary extends Component<
     if (this.state.hasError) {
       return (
         <Html center>
-          <div className="flex w-56 flex-col items-center gap-2 rounded-xl border border-red-200 bg-white/90 p-4 text-center text-red-600 shadow-sm">
+          <div className="flex w-56 flex-col items-center gap-2 border border-red-200 bg-white p-4 text-center text-red-600">
             <TriangleAlert className="h-6 w-6" />
             <span className="text-sm font-medium">
               Couldn&apos;t load the 3D model.
@@ -66,20 +67,20 @@ export function ShirtViewer() {
       frameloop="demand"
       dpr={[1, 2]}
       gl={{ preserveDrawingBuffer: true, antialias: true }}
-      camera={{ position: [0, -0.02, 1.3], fov: 30, near: 0.1, far: 100 }}
+      camera={{ position: [0, -0.1, 1.9], fov: 30, near: 0.1, far: 100 }}
     >
       <InvalidateBridge />
-      <color attach="background" args={["#f5f5f4"]} />
+      <color attach="background" args={[STUDIO_BACKDROP]} />
       <Lighting />
       <Suspense fallback={<Loader />}>
         <ModelErrorBoundary>
           <ShirtModel product={product} color={color} />
         </ModelErrorBoundary>
         <ContactShadows
-          position={[0, -0.38, 0]}
-          opacity={0.35}
-          scale={2.2}
-          blur={2.4}
+          position={[0, -0.5, 0]}
+          opacity={0.45}
+          scale={1.6}
+          blur={3}
           far={1}
           resolution={512}
           color="#000000"
@@ -90,7 +91,7 @@ export function ShirtViewer() {
         makeDefault
         enablePan={false}
         minDistance={0.8}
-        maxDistance={2.6}
+        maxDistance={3}
         minPolarAngle={Math.PI / 4}
         maxPolarAngle={(Math.PI * 3) / 4}
         enableDamping

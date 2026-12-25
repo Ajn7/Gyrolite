@@ -68,10 +68,10 @@ export function ConfiguratorHeader() {
         className="flex items-center gap-2 text-neutral-900"
         title="Home"
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-neutral-900 text-white">
+        <span className="flex h-8 w-8 items-center justify-center bg-neutral-900 text-white sm:hidden">
           <Shirt className="h-4 w-4" />
         </span>
-        <span className="hidden text-sm font-semibold tracking-tight sm:block">
+        <span className="hidden text-sm font-bold uppercase tracking-[0.18em] sm:block">
           GYROLITe
         </span>
       </Link>
@@ -82,7 +82,7 @@ export function ConfiguratorHeader() {
         value={projectName}
         onChange={(e) => setName(e.target.value)}
         aria-label="Design name"
-        className="min-w-0 flex-1 rounded-lg px-2 py-1.5 text-sm font-medium text-neutral-800 outline-none hover:bg-neutral-50 focus:bg-neutral-50 sm:max-w-xs"
+        className="min-w-0 flex-1 px-2 py-1.5 border-b border-transparent text-sm font-semibold text-neutral-900 outline-none hover:border-neutral-300 focus:border-neutral-900 sm:max-w-xs"
       />
 
       <div className="flex items-center gap-1">
@@ -113,7 +113,7 @@ export function ConfiguratorHeader() {
         {saving ? (
           <Loader2 className="h-4 w-4 animate-spin" />
         ) : saved ? (
-          <Check className="h-4 w-4 text-green-600" />
+          <Check className="h-4 w-4" />
         ) : (
           <Save className="h-4 w-4" />
         )}
@@ -180,7 +180,7 @@ function IconBtn({
       onClick={onClick}
       disabled={disabled}
       className={
-        "flex h-9 w-9 items-center justify-center rounded-lg text-neutral-600 transition hover:bg-neutral-100 disabled:opacity-30 " +
+        "flex h-9 w-9 items-center justify-center text-neutral-800 transition hover:bg-neutral-100 disabled:opacity-30 " +
         (className ?? "")
       }
     >

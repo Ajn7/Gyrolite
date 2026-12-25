@@ -5,6 +5,8 @@
  * persisted to localStorage today and Supabase later without any change here.
  */
 
+import type { FitProfile } from "../geometry/reshapeGarment";
+
 /** Sides of a garment that can carry an independent design. */
 export type ShirtSide = "front" | "back" | "leftSleeve" | "rightSleeve";
 
@@ -81,6 +83,8 @@ export interface ProductConfig {
     roughness: number;
     metalness: number;
   };
+  /** Optional reshape applied to the mesh at load time (e.g. oversized cut). */
+  fit?: FitProfile;
 }
 
 /** The editable state of one side, stored as serialized Fabric.js JSON. */

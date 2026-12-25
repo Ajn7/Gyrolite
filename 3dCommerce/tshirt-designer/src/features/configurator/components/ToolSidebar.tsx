@@ -32,8 +32,8 @@ export function ToolSidebar() {
   const setActiveTool = useDesignerStore((s) => s.setActiveTool);
 
   return (
-    <nav className="flex w-20 shrink-0 flex-col items-center gap-1 border-r border-neutral-200 bg-white py-4">
-      {TOOLS.map((tool) => {
+    <nav className="flex w-20 shrink-0 flex-col border-r border-neutral-200 bg-white">
+      {TOOLS.map((tool, i) => {
         const active = tool.id === activeTool;
         const Icon = tool.icon;
         return (
@@ -43,13 +43,21 @@ export function ToolSidebar() {
             title={tool.label}
             aria-pressed={active}
             className={cn(
-              "flex w-16 flex-col items-center gap-1 rounded-xl py-2.5 text-[11px] font-medium transition",
+              "relative flex flex-col items-center gap-1.5 border-b border-neutral-200 py-4 text-[11px] font-semibold transition",
               active
                 ? "bg-neutral-900 text-white"
                 : "text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900",
             )}
           >
-            <Icon className="h-5 w-5" />
+            <span
+              className={cn(
+                "meta absolute left-1.5 top-1 text-[9px]",
+                active ? "text-white/50" : "text-neutral-300",
+              )}
+            >
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <Icon className="h-5 w-5" strokeWidth={1.5} />
             {tool.label}
           </button>
         );

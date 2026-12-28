@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { fabricController } from "../store/controllerSingleton";
 import { useDesignerStore } from "../store/designerStore";
 import { CANVAS_W, CANVAS_H } from "./FabricController";
@@ -9,6 +9,7 @@ import type { DesignProject, PrintableArea } from "../types";
 interface DesignCanvasProps {
   /** Displayed width in px; height derives from the 4:5 texture ratio. */
   displayWidth?: number;
+  recovered?: boolean;
   /** Optional saved design to hydrate the canvases with on first mount. */
   initialProject?: DesignProject | null;
 }
@@ -23,10 +24,12 @@ interface DesignCanvasProps {
  */
 export function DesignCanvas({
   displayWidth = 320,
+  recovered = false,
   initialProject,
 }: DesignCanvasProps) {
   const frontRef = useRef<HTMLCanvasElement>(null);
   const backRef = useRef<HTMLCanvasElement>(null);
+  const [error, setError] = useState("");
   const mounted = useRef(false);
 
   const activeSide = useDesignerStore((s) => s.activeSide);
@@ -62,22 +65,30 @@ export function DesignCanvas({
       },
     });
 
-    fabricController.mount(
+    let cancelled = false;
+    fabricController.setActiveSide("front");
+    const front = fabricController.mount(
       "front",
       frontRef.current,
       initialProject?.sides.front.fabricJson ?? null,
     );
-    fabricController.mount(
+    const back = fabricController.mount(
       "back",
       backRef.current,
       initialProject?.sides.back.fabricJson ?? null,
     );
 
-    // Seed history with the initial state.
-    pushHistory();
-    refreshLayers();
+    Promise.all([front, back, document.fonts.ready]).then(() => {
+      if (cancelled) return;
+      pushHistory();
+      refreshLayers();
+      useDesignerStore.setState({ isDirty: recovered, canvasReady: true });
+    }).catch(() => {
+      if (!cancelled) setError("Could not load all artwork. Reopen the saved design to retry.");
+    });
 
     return () => {
+      cancelled = true;
       fabricController.dispose();
       mounted.current = false;
     };
@@ -109,6 +120,7 @@ export function DesignCanvas({
         </div>
       </div>
 
+      {error && <p role="alert" className="absolute inset-0 bg-white p-3">{error}</p>}
       {printable && (
         <PrintableGuide
           printable={printable}

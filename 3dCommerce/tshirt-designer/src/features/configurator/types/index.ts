@@ -113,7 +113,7 @@ export interface FabricObjectJson {
   [key: string]: unknown;
 }
 
-export const SCHEMA_VERSION = 1 as const;
+export const SCHEMA_VERSION = 2 as const;
 
 /** A complete, persistable design. Never store only a preview image. */
 export interface DesignProject {
@@ -125,6 +125,10 @@ export interface DesignProject {
   sides: Record<ShirtSide, DesignSide>;
   /** data-URL preview thumbnail (front) for the My Designs gallery */
   preview: string | null;
+  revision?: { id:string; version:number };
+  previewAssets?: Partial<Record<"front"|"back",string>>;
+  backPreview?: string | null;
+  size?: string | null;
   schemaVersion: number;
   createdAt: string;
   updatedAt: string;

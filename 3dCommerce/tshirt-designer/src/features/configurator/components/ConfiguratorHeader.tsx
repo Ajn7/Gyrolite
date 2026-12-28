@@ -16,6 +16,10 @@ import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useDesignerStore } from "../store/designerStore";
 import { designRepository } from "../services/LocalDesignRepository";
+import { cloudDesigns } from "../services/SupabaseDesignRepository";
+import { prepareOrder } from "../services/prepareOrder";
+import { call } from "@gyrolite/contracts/Commerce";
+import { useSearchParams } from "next/navigation";
 import { ExportEngine } from "../engine/ExportEngine";
 import { ExportDialog } from "./ExportDialog";
 
@@ -37,25 +41,68 @@ export function ConfiguratorHeader() {
     back: string | null;
   } | null>(null);
 
-  const handleSave = async () => {
-    setSaving(true);
+  const [error, setError] = useState("");
+  const ready = useDesignerStore((s) => s.canvasReady && !s.isRestoring);
+  const search=useSearchParams();
+  const localRecoveryKey="tshirt-designer:recovery:"+(search.get("id")??"new");
+  const line = search.get("line");
+  const handleSave = async (cart=false, copy=false) => {
     const store = useDesignerStore.getState();
-    const engine = new ExportEngine(store.setCameraView);
-    const preview = await engine.exportFront();
-    await designRepository.saveDesign(store.toProject(preview));
-    useDesignerStore.setState({ isDirty: false });
-    setSaving(false);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 1800);
+    if (!store.canvasReady || store.isRestoring) return;
+    const project = store.toProject();
+    const stillCurrent=()=>{
+      const latest=useDesignerStore.getState().toProject();
+      return project.id===latest.id && project.name===latest.name && project.size===latest.size &&
+        project.shirtColor===latest.shirtColor && JSON.stringify(project.sides)===JSON.stringify(latest.sides);
+    };
+    setSaving(true);
+    setError("");
+    try {
+      const images = await new ExportEngine(store.setCameraView).exportBoth();
+      if(!stillCurrent())throw Error("The design changed while previews were being captured. Save again to include your latest edits.");
+      const document = { ...project, preview: images.front, backPreview: images.back };
+      if (copy || (line && !cart)) {
+        await designRepository.saveDesign({...document,revision:undefined,id:crypto.randomUUID(),name:document.name+" (copy)"});
+        setError("A separate editable copy was saved to My designs.");
+        return;
+      }
+      if (line && cart && project.revision) {
+        await call("replace-line",{line,expected:project.revision.id,design:await prepareOrder(document)});
+      } else if (project.revision) {
+        const result = await cloudDesigns.save(document);
+        useDesignerStore.setState({ originalProject: result });
+        if(cart) await call("cart",{line,revision:result.revision!.id,quantity:1});
+      } else {
+        await designRepository.saveDesign(document);
+        if(cart) await call("import",{design:await prepareOrder(document)});
+      }
+      if(cart) { window.location.assign("/account"); return; }
+      if (stillCurrent()) {
+        if(!project.revision){try{localStorage.removeItem(localRecoveryKey);}catch{}}
+        useDesignerStore.setState({ isDirty: false });
+        setSaved(true);
+        setTimeout(() => setSaved(false), 1800);
+      }
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Save failed. Keep this tab open and retry.");
+    } finally {
+      store.setCameraView(store.cameraView);
+      setSaving(false);
+    }
   };
 
   const handleExport = async () => {
-    setExporting(true);
     const store = useDesignerStore.getState();
-    const engine = new ExportEngine(store.setCameraView);
-    const images = await engine.exportBoth();
-    setExporting(false);
-    setExportImages(images);
+    setExporting(true);
+    setError("");
+    try {
+      setExportImages(await new ExportEngine(store.setCameraView).exportBoth());
+    } catch {
+      setError("Could not export both previews. Please retry.");
+    } finally {
+      store.setCameraView(store.cameraView);
+      setExporting(false);
+    }
   };
 
   const setName = (name: string) =>
@@ -106,8 +153,9 @@ export function ConfiguratorHeader() {
       <Button
         variant="outline"
         size="sm"
-        onClick={handleSave}
-        disabled={saving}
+        onClick={() => handleSave()}
+        aria-label={line?"Save as local copy":"Save design"}
+        disabled={!ready || saving || exporting}
         className="gap-1.5"
       >
         {saving ? (
@@ -126,7 +174,8 @@ export function ConfiguratorHeader() {
         variant="accent"
         size="sm"
         onClick={handleExport}
-        disabled={exporting}
+        aria-label="Export previews"
+        disabled={!ready || saving || exporting}
         className="gap-1.5"
       >
         {exporting ? (
@@ -137,6 +186,9 @@ export function ConfiguratorHeader() {
         <span className="hidden sm:inline">Export</span>
       </Button>
 
+      {error && <div role="alert" className="absolute inset-x-0 top-14 z-50 bg-red-50 px-4 py-2 text-sm">{error} {error.toLowerCase().includes("stale")&&<><button onClick={()=>window.location.reload()} className="underline">Reload revision</button> <button className="underline" onClick={()=>handleSave(false,true)}>Save as local copy</button></>}</div>}
+      <button className="text-xs font-semibold" aria-label={line?"Update cart line":"Add to cart"} disabled={!ready||saving||exporting} onClick={()=>handleSave(true)}>{line?"Update line":"+ Cart"}</button>
+      <Link className="text-xs underline" href="/account">Account</Link>
       <ConfirmDialog
         open={confirmReset}
         title="Reset the entire design?"

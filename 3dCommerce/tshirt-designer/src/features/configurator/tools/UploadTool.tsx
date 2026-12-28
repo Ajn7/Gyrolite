@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import { UploadCloud, ImageOff } from "lucide-react";
 import { useDesignerStore } from "../store/designerStore";
+import { rememberOriginal } from "../services/originals";
 import { cn } from "@/lib/utils";
 
 const ACCEPTED = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"];
@@ -62,7 +63,8 @@ export function UploadTool() {
       setBusy(true);
       try {
         const dataUrl = await fileToDataUrl(file);
-        await addImage(dataUrl, file.name.replace(/\.[^.]+$/, ""));
+        const originalId = await rememberOriginal(file);
+        await addImage(dataUrl, file.name.replace(/\.[^.]+$/, ""), originalId);
       } catch {
         setError("We couldn't process that image.");
       } finally {

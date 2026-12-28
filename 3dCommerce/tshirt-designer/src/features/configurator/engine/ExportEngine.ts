@@ -1,7 +1,7 @@
 import { sceneCapture } from "./sceneCapture";
 import type { CameraView } from "../types";
 
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+import { useDesignerStore } from "../store/designerStore";
 
 /**
  * Produces clean customer-facing preview images from the 3D scene.
@@ -18,7 +18,7 @@ export class ExportEngine {
   /** Rotate to a view, let the camera settle, then capture. */
   private async captureView(view: CameraView): Promise<string | null> {
     this.setCameraView(view);
-    await wait(650); // camera transition (~500ms) + a settle margin
+    if (!await sceneCapture.waitForFrame(useDesignerStore.getState().cameraNonce)) return null;
     return sceneCapture.capture();
   }
 

@@ -11,6 +11,17 @@ interface CaptureApi {
 class SceneCapture {
   private api: CaptureApi | null = null;
 
+  private settled = -1;
+  markSettled(nonce: number) { this.settled = nonce; }
+  async waitForFrame(nonce: number) {
+    if (!this.api) return false;
+    const deadline = performance.now() + 3500;
+    while (this.settled !== nonce && performance.now() < deadline) {
+      await new Promise(resolve => setTimeout(resolve, 20));
+    }
+    return this.settled === nonce;
+  }
+
   register(api: CaptureApi) {
     this.api = api;
   }

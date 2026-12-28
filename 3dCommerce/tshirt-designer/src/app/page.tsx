@@ -98,6 +98,7 @@ export default function LandingPage() {
             <a href="#features" className="hover:text-neutral-900">
               Features
             </a>
+            <Link href="/account" className="hover:text-neutral-900">Account</Link>
             <Link href="/designs" className="hover:text-neutral-900">
               My designs
             </Link>
@@ -234,7 +235,7 @@ export default function LandingPage() {
           <span>GYROLITe</span>
           <span>3D apparel designer</span>
         </div>
-      </footer>
+      <nav aria-label="Studio information" className="flex flex-wrap gap-4 px-4 py-3 text-sm"><Link href="/about">About</Link><Link href="/faq">FAQ</Link><Link href="/contact">Contact</Link></nav></footer>
     </div>
   );
 }

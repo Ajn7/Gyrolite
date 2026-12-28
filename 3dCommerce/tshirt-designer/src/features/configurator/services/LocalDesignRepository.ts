@@ -13,12 +13,18 @@ const STORAGE_KEY = "tshirt-designer:projects:v1";
 export class LocalDesignRepository implements DesignRepository {
   private read(): Record<string, DesignProject> {
     if (typeof window === "undefined") return {};
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw === null) return {};
+    let parsed;
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as Record<string, DesignProject>) : {};
+      parsed = JSON.parse(raw);
     } catch {
-      return {};
+      throw new Error("The saved design archive could not be read. Your original data is preserved.");
     }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new Error("Unrecognized design archive. Your original data is preserved.");
+    }
+    return Object.assign(Object.create(null), parsed);
   }
 
   private write(map: Record<string, DesignProject>) {
@@ -38,11 +44,19 @@ export class LocalDesignRepository implements DesignRepository {
   }
 
   async loadDesign(id: string): Promise<DesignProject | null> {
-    return this.read()[id] ?? null;
+    const project = this.read()[id];
+    if (!project) return null;
+    if (project.id !== id || ![1, SCHEMA_VERSION].includes(project.schemaVersion)
+        || !project.sides?.front || !project.sides?.back) {
+      throw new Error("This design needs recovery before editing.");
+    }
+    return project;
   }
 
   async listDesigns(): Promise<DesignProject[]> {
-    return Object.values(this.read()).sort(
+    const projects = Object.entries(this.read()).flatMap(([id,project]) =>
+      project && project.id === id && typeof project.name === "string" && project.sides?.front && project.sides?.back ? [project] : []);
+    return projects.sort(
       (a, b) =>
         new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
     );

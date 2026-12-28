@@ -57,12 +57,18 @@ class ModelErrorBoundary extends Component<
   }
 }
 
+class ViewerBoundary extends Component<{children:ReactNode},{failed:boolean}> {
+  state={failed:false};
+  static getDerivedStateFromError(){return {failed:true};}
+  render(){return this.state.failed ? <p role="status" className="p-4 text-sm">3D preview unavailable. You can continue in the 2D editor.</p> : this.props.children;}
+}
+
 export function ShirtViewer() {
   const product = useDesignerStore((s) => s.product);
   const color = useDesignerStore((s) => s.shirtColor);
 
   return (
-    <Canvas
+    <ViewerBoundary><Canvas
       shadows
       frameloop="demand"
       dpr={[1, 2]}
@@ -97,6 +103,6 @@ export function ShirtViewer() {
         enableDamping
         dampingFactor={0.1}
       />
-    </Canvas>
+    </Canvas></ViewerBoundary>
   );
 }

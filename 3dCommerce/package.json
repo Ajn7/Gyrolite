@@ -1,0 +1,46 @@
+{
+  "name": "gyrolite-commerce",
+  "private": true,
+  "workspaces": [
+    "tshirt-designer",
+    "gyrolite-admin",
+    "packages/contracts"
+  ],
+  "scripts": {
+    "dev:customer": "npm run dev -w tshirt-designer -- --hostname 127.0.0.1 --port 3000",
+    "dev:admin": "npm run dev -w gyrolite-admin",
+    "dev:functions": "supabase functions serve --env-file infra/.env.local",
+    "db:migrate": "supabase migration up --local",
+    "db:types": "supabase gen types typescript --local > packages/contracts/database.types.ts",
+    "db:test": "node --test tests/commerce.test.mjs",
+    "test": "npm test -w tshirt-designer && npm run db:test",
+    "build": "npm run build --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "tsc --noEmit -p tshirt-designer && tsc --noEmit -p gyrolite-admin",
+    "dev": "node scripts/dev.mjs",
+    "dev:worker": "node --env-file=workers/artwork/.env.local workers/artwork/run.mjs",
+    "db:seed:test": "node --env-file=workers/artwork/.env.local scripts/database.mjs --seed",
+    "admin:bootstrap": "node --env-file=workers/artwork/.env.local scripts/database.mjs",
+    "setup:local": "node scripts/setup-local.mjs",
+    "test:e2e": "playwright test",
+    "fixtures:browser": "node scripts/browser-fixtures.mjs",
+    "test:stack": "node --env-file=infra/.env.browser.local node_modules/@playwright/test/cli.js test",
+    "restore:verify": "node --env-file=workers/artwork/.env.local scripts/verify-backup.mjs",
+    "test:coupon-race": "node --env-file=workers/artwork/.env.local tests/coupon-race.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.3.14",
+    "supabase": "2.65.5",
+    "@playwright/test": "1.56.1",
+    "typescript": "5.9.3",
+    "@types/react": "18.3.31",
+    "@types/react-dom": "18.3.7",
+    "eslint": "8.57.1",
+    "eslint-config-next": "14.2.35",
+    "pg": "8.16.3",
+    "@aws-sdk/client-s3": "3.888.0",
+    "@aws-sdk/s3-request-presigner": "3.888.0",
+    "pdf-lib": "1.17.1",
+    "sharp": "0.34.4"
+  }
+}

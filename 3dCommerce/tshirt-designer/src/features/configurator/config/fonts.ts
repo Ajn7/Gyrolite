@@ -8,6 +8,7 @@ export const DESIGN_FONTS = [
   "Playfair Display",
   "Lobster",
   "Roboto Mono",
+  "Geist",
 ] as const;
 
 export type DesignFont = (typeof DESIGN_FONTS)[number];

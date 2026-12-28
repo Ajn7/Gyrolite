@@ -12,6 +12,8 @@ body {
  * numbered captions and small monospace metadata. Black is the only accent.
  */
 :root {
+  --font-sans: "Inter";
+  --font-mono: "IBM Plex Mono";
   --background: #ffffff;
   --foreground: #111111;
   --rule: #e5e5e5;
@@ -69,4 +71,11 @@ input[type="range"]::-moz-range-thumb {
   background: #111111;
   cursor: pointer;
   border: 0;
+}
+
+@font-face {
+  font-family: Geist;
+  src: url("./fonts/GeistVF.woff") format("woff");
+  font-weight: 100 900;
+  font-display: swap;
 }

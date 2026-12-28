@@ -1,13 +1,39 @@
-import type { Metadata } from "next";
-import { IBM_Plex_Mono, Inter } from "next/font/google";
+import type {Metadata} from "next";
+import "@fontsource/inter/latin-400.css";
+import "@fontsource/inter/latin-400-italic.css";
+import "@fontsource/inter/latin-500.css";
+import "@fontsource/inter/latin-500-italic.css";
+import "@fontsource/inter/latin-600.css";
+import "@fontsource/inter/latin-600-italic.css";
+import "@fontsource/inter/latin-700.css";
+import "@fontsource/inter/latin-700-italic.css";
+import "@fontsource/inter/latin-800.css";
+import "@fontsource/inter/latin-800-italic.css";
+import "@fontsource/montserrat/latin-400.css";
+import "@fontsource/montserrat/latin-400-italic.css";
+import "@fontsource/montserrat/latin-700.css";
+import "@fontsource/montserrat/latin-700-italic.css";
+import "@fontsource/poppins/latin-400.css";
+import "@fontsource/poppins/latin-400-italic.css";
+import "@fontsource/poppins/latin-700.css";
+import "@fontsource/poppins/latin-700-italic.css";
+import "@fontsource/oswald/latin-400.css";
+import "@fontsource/oswald/latin-700.css";
+import "@fontsource/bebas-neue/latin-400.css";
+import "@fontsource/playfair-display/latin-400.css";
+import "@fontsource/playfair-display/latin-400-italic.css";
+import "@fontsource/playfair-display/latin-700.css";
+import "@fontsource/playfair-display/latin-700-italic.css";
+import "@fontsource/lobster/latin-400.css";
+import "@fontsource/roboto-mono/latin-400.css";
+import "@fontsource/roboto-mono/latin-400-italic.css";
+import "@fontsource/roboto-mono/latin-700.css";
+import "@fontsource/roboto-mono/latin-700-italic.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "@fontsource/ibm-plex-mono/latin-400-italic.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
+import "@fontsource/ibm-plex-mono/latin-500-italic.css";
 import "./globals.css";
-
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
-const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-mono",
-});
 
 export const metadata: Metadata = {
   title: "GYROLITe — Custom 3D T-Shirt Designer",
@@ -15,35 +41,6 @@ export const metadata: Metadata = {
     "Design custom T-shirts and preview them live on a realistic interactive 3D shirt.",
 };
 
-/**
- * Design fonts are loaded from Google Fonts with their literal family names
- * (e.g. "Montserrat") so Fabric.js can rasterize text with them directly.
- * Keep this list in sync with DESIGN_FONTS.
- */
-const GOOGLE_FONTS =
-  "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Poppins:wght@400;600;700&family=Oswald:wght@400;700&family=Bebas+Neue&family=Playfair+Display:wght@400;700&family=Lobster&family=Roboto+Mono:wght@400;700&display=swap";
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link rel="stylesheet" href={GOOGLE_FONTS} />
-      </head>
-      <body
-        className={`${inter.variable} ${plexMono.variable} font-sans bg-white text-neutral-900 antialiased`}
-      >
-        {children}
-      </body>
-    </html>
-  );
+export default function RootLayout({children}:{children:React.ReactNode}){
+ return <html lang="en"><body className="font-sans bg-white text-neutral-900 antialiased">{children}</body></html>;
 }

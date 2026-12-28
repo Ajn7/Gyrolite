@@ -15,12 +15,23 @@ import { designRepository } from "../services/LocalDesignRepository";
 import { useKeyboardShortcuts } from "../hooks/useKeyboardShortcuts";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import type { DesignProject } from "../types";
+import { cloudDesigns } from "../services/SupabaseDesignRepository";
 import { cn } from "@/lib/utils";
 
 export function Configurator() {
-  useKeyboardShortcuts();
-  const searchParams = useSearchParams();
+  const params = useSearchParams();
+  const id = params.has("revision") ? "cloud:"+params.get("revision") : params.get("id");
+  return <DesignSession key={id ?? ""} id={id} />;
+}
 
+function DesignSession({ id }: { id: string | null }) {
+  useKeyboardShortcuts();
+  const [error, setError] = useState("");
+
+  const [recovery,setRecovery]=useState<DesignProject|null>(null);
+  const [resumed,setResumed]=useState(false);
+  const [recoveryWarning,setRecoveryWarning]=useState("");
+  const recoveryKey="tshirt-designer:recovery:"+(id??"new");
   const [ready, setReady] = useState(false);
   const [initialProject, setInitialProject] = useState<DesignProject | null>(
     null,
@@ -38,25 +49,67 @@ export function Configurator() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const id = searchParams.get("id");
-      const project = id ? await designRepository.loadDesign(id) : null;
+
+      const project = id?.startsWith("cloud:") ? await cloudDesigns.load(id.slice(6)) : id ? await designRepository.loadDesign(id) : null;
       if (cancelled) return;
+      if (id && !project) throw new Error("This design was not found in this browser.");
+      if(!id?.startsWith("cloud:")){
+        try {
+          const raw=localStorage.getItem(recoveryKey);
+          if(raw){
+            const draft=JSON.parse(raw) as DesignProject;
+            if(draft?.sides?.front && draft?.sides?.back && (!id||draft.id===id)
+                && (!project||draft.updatedAt>project.updatedAt)) {setRecovery(draft);setInitialProject(project);return;}
+          }
+        }catch{setRecoveryWarning("A recovery copy could not be read.");}
+      }
       useDesignerStore.getState().initProject(project);
       setInitialProject(project);
       setReady(true);
-    })();
+    })().catch(e => { if (!cancelled) setError(e.message); });
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [id,recoveryKey]);
 
+  useEffect(()=>{
+    if(!ready||id?.startsWith("cloud:"))return;
+    let timer:ReturnType<typeof setTimeout>;
+    let previous="";
+    const checkpoint=()=>{
+      const store=useDesignerStore.getState();
+      if(!store.canvasReady||!store.isDirty||store.isRestoring)return;
+      try{
+        const project=store.toProject();const signature=JSON.stringify([project.name,project.size,project.shirtColor,project.sides]);
+        if(signature===previous)return;
+        localStorage.setItem(recoveryKey,JSON.stringify(project));previous=signature;
+      }catch{setRecoveryWarning("Automatic recovery storage is full or unavailable. Save a named copy before leaving.");}
+    };
+    const unsub=useDesignerStore.subscribe((state,prev)=>{
+      if(state.history===prev.history && state.projectName===prev.projectName && state.objectVersion===prev.objectVersion)return;
+      clearTimeout(timer);timer=setTimeout(checkpoint,500);
+    });
+    window.addEventListener("pagehide",checkpoint);
+    return ()=>{clearTimeout(timer);checkpoint();unsub();window.removeEventListener("pagehide",checkpoint);};
+  },[ready,id,recoveryKey]);
+
+  function chooseDraft(project:DesignProject|null){
+    if(!project || project!==recovery) { try{localStorage.removeItem(recoveryKey);}catch{} }
+    setResumed(project!==null && project===recovery);
+    useDesignerStore.getState().initProject(project);
+    setInitialProject(project);setRecovery(null);setReady(true);
+  }
+  if(recovery)return <main className="mx-auto max-w-md p-6"><h1 className="text-xl font-bold">Recover unsaved edits?</h1><p className="my-4">{recovery.name}</p><button className="mr-4 underline" onClick={()=>chooseDraft(recovery)}>Resume edits</button><button className="underline" onClick={()=>chooseDraft(initialProject)}>Discard recovery copy</button></main>;
+
+  if (error) return <main className="p-6"><p role="alert">{error}</p><a href="/designs">Return to my designs</a></main>;
+  if (!ready) return <p role="status">Loading design...</p>;
   const activeToolIndex = TOOLS.findIndex((t) => t.id === activeTool);
   const activeToolLabel = TOOLS[activeToolIndex]?.label;
 
   return (
     <div className="fixed inset-0 flex flex-col overflow-hidden bg-white">
       <ConfiguratorHeader />
+      {recoveryWarning&&<p role="status" className="px-4 text-sm">{recoveryWarning}</p>}
 
       <div className="flex min-h-0 flex-1">
         {/* Desktop tool rail */}
@@ -109,6 +162,7 @@ export function Configurator() {
                   </div>
                   <div className={cn("p-3", !editorCardOpen && "hidden")}>
                     <DesignCanvas
+                      recovered={resumed}
                       displayWidth={248}
                       initialProject={initialProject}
                     />

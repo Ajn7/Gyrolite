@@ -1,0 +1,14 @@
+services:
+  objects:
+    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
+    command: server /data
+    environment:
+      MINIO_API_CORS_ALLOW_ORIGIN: http://127.0.0.1:3000,http://127.0.0.1:3001
+      MINIO_ROOT_USER: ${WASABI_ACCESS_KEY_ID:?Run setup:local first}
+      MINIO_ROOT_PASSWORD: ${WASABI_SECRET_ACCESS_KEY:?Run setup:local first}
+    ports:
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - gyrolite_objects:/data
+volumes:
+  gyrolite_objects:

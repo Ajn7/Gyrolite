@@ -18,18 +18,22 @@ type Side2D = "front" | "back";
 interface HistorySnapshot {
   sides: Record<Side2D, FabricJson | null>;
   shirtColor: string;
+  size: string | null;
 }
 
 const HISTORY_LIMIT = 60;
 
 interface DesignerState {
   // identity
+  originalProject: DesignProject | null;
+  canvasReady: boolean;
   projectId: string;
   projectName: string;
 
   // product + look
   product: ProductConfig;
   shirtColor: string;
+  size: string | null;
 
   // editing context
   activeSide: Side2D;
@@ -66,7 +70,7 @@ interface DesignerState {
   setSelectedObjectId: (id: string | null) => void;
   bumpObject: () => void;
 
-  addImage: (dataUrl: string, name?: string) => Promise<void>;
+  addImage: (dataUrl: string, name?: string, originalId?: string) => Promise<void>;
   addText: (text?: string) => void;
   updateObject: (props: Record<string, unknown>, checkpoint?: boolean) => void;
   deleteSelected: () => void;
@@ -95,6 +99,7 @@ const initialProduct = getProduct("classic-tee");
 export const useDesignerStore = create<DesignerState>((set, get) => ({
   projectId: nanoid(10),
   projectName: "Untitled design",
+  originalProject: null, canvasReady: false, size: null,
   product: initialProduct,
   shirtColor: initialProduct.defaultColor,
   activeSide: "front",
@@ -114,6 +119,7 @@ export const useDesignerStore = create<DesignerState>((set, get) => ({
     const product = getProduct(project?.productId ?? "classic-tee");
     fabricController.setPrintableAreas(product.printableAreas);
     set({
+      originalProject: project ?? null, size: project?.size ?? null, canvasReady: false, isRestoring: false,
       projectId: project?.id ?? nanoid(10),
       projectName: project?.name ?? "Untitled design",
       product,
@@ -162,8 +168,8 @@ export const useDesignerStore = create<DesignerState>((set, get) => ({
 
   bumpObject: () => set((s) => ({ objectVersion: s.objectVersion + 1 })),
 
-  addImage: async (dataUrl, name) => {
-    await fabricController.addImage(dataUrl, name);
+  addImage: async (dataUrl, name, originalId) => {
+    await fabricController.addImage(dataUrl, name, originalId);
     set({ isDirty: true });
   },
 
@@ -218,7 +224,7 @@ export const useDesignerStore = create<DesignerState>((set, get) => ({
     if (get().isRestoring) return;
     const snapshot: HistorySnapshot = {
       sides: fabricController.captureState(),
-      shirtColor: get().shirtColor,
+      shirtColor: get().shirtColor, size: get().size,
     };
     set((s) => {
       const trimmed = s.history.slice(0, s.historyIndex + 1);
@@ -237,13 +243,13 @@ export const useDesignerStore = create<DesignerState>((set, get) => ({
 
   undo: () => {
     const { historyIndex, history } = get();
-    if (historyIndex <= 0) return;
+    if (get().isRestoring || historyIndex <= 0) return;
     void applySnapshot(get, set, history[historyIndex - 1], historyIndex - 1);
   },
 
   redo: () => {
     const { historyIndex, history } = get();
-    if (historyIndex >= history.length - 1) return;
+    if (get().isRestoring || historyIndex >= history.length - 1) return;
     void applySnapshot(get, set, history[historyIndex + 1], historyIndex + 1);
   },
 
@@ -261,7 +267,7 @@ export const useDesignerStore = create<DesignerState>((set, get) => ({
     fabricController.clearSide("back");
     const product = get().product;
     set({
-      shirtColor: product.defaultColor,
+      shirtColor: product.defaultColor, size: null,
       selectedObjectId: null,
       isDirty: true,
     });
@@ -273,15 +279,17 @@ export const useDesignerStore = create<DesignerState>((set, get) => ({
     const s = get();
     const now = new Date().toISOString();
     return {
+      revision: s.originalProject?.revision,
+      previewAssets: s.originalProject?.previewAssets,
       id: s.projectId,
       name: s.projectName,
       productId: s.product.id,
-      shirtColor: s.shirtColor,
+      shirtColor: s.shirtColor, size: s.size,
       sides: {
         front: { side: "front", fabricJson: fabricController.toJson("front") },
         back: { side: "back", fabricJson: fabricController.toJson("back") },
-        leftSleeve: { side: "leftSleeve", fabricJson: null },
-        rightSleeve: { side: "rightSleeve", fabricJson: null },
+        leftSleeve: s.originalProject?.sides.leftSleeve ?? { side: "leftSleeve", fabricJson: null },
+        rightSleeve: s.originalProject?.sides.rightSleeve ?? { side: "rightSleeve", fabricJson: null },
       } as Record<ShirtSide, { side: ShirtSide; fabricJson: FabricJson | null }>,
       preview: preview ?? null,
       schemaVersion: SCHEMA_VERSION,
@@ -300,7 +308,7 @@ async function applySnapshot(
   set({ isRestoring: true });
   await fabricController.applyState(snapshot.sides);
   set({
-    shirtColor: snapshot.shirtColor,
+    shirtColor: snapshot.shirtColor, size: snapshot.size,
     historyIndex: newIndex,
     selectedObjectId: null,
     isRestoring: false,

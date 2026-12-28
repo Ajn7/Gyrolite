@@ -14,8 +14,10 @@ export default function DesignsPage() {
   const [loading, setLoading] = useState(true);
   const [toDelete, setToDelete] = useState<DesignProject | null>(null);
 
+  const [error, setError] = useState("");
   const refresh = async () => {
-    setDesigns(await designRepository.listDesigns());
+    try { setDesigns(await designRepository.listDesigns()); setError(""); }
+    catch { setError("The local archive could not be read. Your saved data is preserved."); }
     setLoading(false);
   };
 
@@ -24,14 +26,14 @@ export default function DesignsPage() {
   }, []);
 
   const duplicate = async (id: string) => {
-    await designRepository.duplicateDesign(id);
-    await refresh();
+    try { await designRepository.duplicateDesign(id); await refresh(); }
+    catch { setError("Could not duplicate this design. Check browser storage and retry."); }
   };
 
   const remove = async (id: string) => {
-    await designRepository.deleteDesign(id);
-    setToDelete(null);
-    await refresh();
+    try { await designRepository.deleteDesign(id); await refresh(); }
+    catch { setError("The archive could not be updated."); }
+    finally { setToDelete(null); }
   };
 
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -45,6 +47,7 @@ export default function DesignsPage() {
         >
           GYROLITe
         </Link>
+        <Link href="/account" className="text-sm underline">Account and cart</Link>
         <Link href="/configurator">
           <Button variant="accent" size="sm">
             <Plus className="h-4 w-4" />
@@ -61,6 +64,14 @@ export default function DesignsPage() {
             </h1>
             <p className="mt-3 flex flex-wrap gap-x-3 text-sm text-neutral-800 sm:text-base">
               <span>Saved locally</span>
+              <button className="underline" onClick={()=>{
+                try{
+                  const raw=localStorage.getItem("tshirt-designer:projects:v1");
+                  if(raw===null){setError("There are no local designs to back up.");return;}
+                  const url=URL.createObjectURL(new Blob([raw],{type:"application/json"}));
+                  const a=document.createElement("a");a.href=url;a.download="gyrolite-designs-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+                }catch{setError("Browser storage is unavailable.");}
+              }}>Download local backup</button>
               <span aria-hidden>/</span>
               <span>This browser only</span>
             </p>
@@ -75,7 +86,7 @@ export default function DesignsPage() {
           </div>
         </div>
 
-        {loading ? (
+        {error ? <p role="alert">{error}</p> : loading ? (
           <div className="meta mt-10 text-neutral-400">Loading…</div>
         ) : designs.length === 0 ? (
           <div className="flex flex-col items-start py-20">

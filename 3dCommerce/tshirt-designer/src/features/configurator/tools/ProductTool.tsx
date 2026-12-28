@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 
 /** Product selector. Architecturally supports many garments; Phase 1 ships one. */
 export function ProductTool() {
+  const size = useDesignerStore((s) => s.size);
   const product = useDesignerStore((s) => s.product);
 
   return (
@@ -46,10 +47,15 @@ export function ProductTool() {
           );
         })}
       </div>
-      <div className="bg-neutral-50 p-3 text-xs text-neutral-500">
-        More styles — hoodies, long sleeves and sleeve printing — are coming
-        soon.
-      </div>
+      <label className="block text-sm">Size
+        <select className="mt-2 block w-full border p-2" value={size ?? ""} onChange={event => {
+          useDesignerStore.setState({ size: event.target.value || null, isDirty: true });
+          useDesignerStore.getState().pushHistory();
+        }}>
+          <option value="">Choose a size</option>
+          {["XS","S","M","L","XL","XXL"].map(value => <option key={value}>{value}</option>)}
+        </select>
+      </label>
     </div>
   );
 }

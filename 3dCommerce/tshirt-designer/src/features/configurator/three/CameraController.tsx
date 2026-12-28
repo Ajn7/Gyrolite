@@ -9,7 +9,10 @@ function easeInOutCubic(t: number) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
+import { sceneCapture } from "../engine/sceneCapture";
+
 interface Anim {
+  nonce: number;
   elapsed: number;
   duration: number;
   fromPos: THREE.Vector3;
@@ -41,6 +44,7 @@ export function CameraController() {
     const preset = product.cameraPresets.find((p) => p.view === view);
     if (!preset || !controls) return;
     anim.current = {
+      nonce: cameraNonce,
       elapsed: 0,
       duration: 0.5,
       fromPos: camera.position.clone(),
@@ -60,6 +64,7 @@ export function CameraController() {
     controls.target.lerpVectors(a.fromTarget, a.toTarget, t);
     controls.update();
     if (a.elapsed >= a.duration) {
+      sceneCapture.markSettled(a.nonce);
       anim.current = null;
     } else {
       invalidate();

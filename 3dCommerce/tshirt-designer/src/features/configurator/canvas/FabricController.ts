@@ -14,7 +14,7 @@ export const CANVAS_W = 768;
 export const CANVAS_H = 960;
 
 /** Extra fabric properties that must survive serialization. */
-const CUSTOM_PROPS = ["id", "name", "layerKind", "locked", "visible"];
+const CUSTOM_PROPS = ["id", "name", "layerKind", "locked", "visible", "originalId", "assetId"];
 
 interface SideCanvas {
   canvas: fabric.Canvas;
@@ -79,10 +79,8 @@ export class FabricController {
     textureBridge.register(side, el);
     this.wireEvents(side, canvas);
 
-    if (json) {
-      void this.loadJson(side, json);
-    }
     this.setActiveSide(this.activeSide);
+    if (json) return this.loadJson(side, json);
   }
 
   private wireEvents(side: Side2D, canvas: fabric.Canvas) {
@@ -95,6 +93,7 @@ export class FabricController {
     };
     canvas.on("object:moving", constrain);
     canvas.on("object:scaling", constrain);
+    canvas.on("object:rotating", constrain);
 
     // Meaningful, undoable edits.
     const checkpoint = () => {
@@ -120,16 +119,12 @@ export class FabricController {
   private constrainObject(side: Side2D, obj: fabric.FabricObject) {
     const p = this.sides[side]!.printable;
     obj.setCoords();
-    const w = obj.getScaledWidth();
-    const h = obj.getScaledHeight();
-    const halfW = w / 2;
-    const halfH = h / 2;
-    // originX/Y default is left/top; use center for clamping simplicity.
-    const cx = (obj.left ?? 0) + halfW;
-    const cy = (obj.top ?? 0) + halfH;
-    const clampedCx = clamp(cx, p.left + halfW, p.right - halfW);
-    const clampedCy = clamp(cy, p.top + halfH, p.bottom - halfH);
-    obj.set({ left: clampedCx - halfW, top: clampedCy - halfH });
+    const bounds = obj.getBoundingRect();
+    // Keep oversized layers editable for resizing; preflight reports the overflow.
+    const left = clamp(bounds.left, p.left, Math.max(p.left, p.right - bounds.width));
+    const top = clamp(bounds.top, p.top, Math.max(p.top, p.bottom - bounds.height));
+    obj.set({ left: obj.left + left - bounds.left, top: obj.top + top - bounds.top });
+    obj.setCoords();
   }
 
   setActiveSide(side: Side2D) {
@@ -155,7 +150,7 @@ export class FabricController {
 
   // ---- object creation -------------------------------------------------
 
-  async addImage(dataUrl: string, name = "Image") {
+  async addImage(dataUrl: string, name = "Image", originalId?: string) {
     const canvas = this.active();
     if (!canvas) return;
     const img = await fabric.FabricImage.fromURL(dataUrl, {
@@ -167,6 +162,7 @@ export class FabricController {
     const scale = Math.min(maxW / img.width!, maxH / img.height!, 1);
     img.scale(scale);
     this.tag(img, name, "image");
+    if (originalId) img.set("originalId", originalId);
     img.set({
       left: (p.left + p.right) / 2 - img.getScaledWidth() / 2,
       top: (p.top + p.bottom) / 2 - img.getScaledHeight() / 2,
@@ -230,6 +226,7 @@ export class FabricController {
     const obj = canvas?.getActiveObject();
     if (!canvas || !obj) return;
     obj.set(props);
+    this.constrainObject(this.activeSide, obj);
     obj.setCoords();
     canvas.requestRenderAll();
     if (checkpoint && !this.loading) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import type { CommerceClient } from "../client";
 import { normalizeMobile } from "../lib/phone";
@@ -24,6 +24,28 @@ function FieldError({ message }: { message: string }) {
   );
 }
 
+/** Compact centered card shared by every login step. */
+function LoginCard({
+  title,
+  note,
+  children,
+}: {
+  title: string;
+  note: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="mx-auto w-full max-w-sm border border-neutral-200 bg-white p-6 sm:p-8">
+      <h1 className="text-xl font-bold tracking-tight">{title}</h1>
+      <p className="mt-1 text-sm text-neutral-500">{note}</p>
+      <div className="mt-6">{children}</div>
+    </section>
+  );
+}
+
+/** Verify errors that are about server setup, not the code typed. */
+const SETUP_PROBLEM = /SUPABASE_|setup|unavailable/i;
+
 /** Seconds before another OTP may be requested. */
 export const RESEND_AFTER_SECONDS = 30;
 
@@ -35,6 +57,7 @@ export function LoginForm({ client, onDone }: LoginFormProps) {
   const [code, setCode] = useState("");
   const [askName, setAskName] = useState(false);
   const [name, setName] = useState("");
+  const [demoCode, setDemoCode] = useState<string | null>(null);
 
   const ticking = wait > 0;
   useEffect(() => {
@@ -44,7 +67,8 @@ export function LoginForm({ client, onDone }: LoginFormProps) {
   }, [ticking]);
 
   const send = async (to: string) => {
-    await client.sendOtp(to);
+    const sent = await client.sendOtp(to);
+    setDemoCode(sent.demoCode ?? null);
     setPhone(to);
     setWait(RESEND_AFTER_SECONDS);
   };
@@ -57,7 +81,11 @@ export function LoginForm({ client, onDone }: LoginFormProps) {
       return;
     }
     setError("");
-    await send(normalized);
+    try {
+      await send(normalized);
+    } catch (cause) {
+      setError(`Couldn't send the code. ${(cause as Error).message}`);
+    }
   };
 
   const verify = async (e: FormEvent) => {
@@ -65,8 +93,14 @@ export function LoginForm({ client, onDone }: LoginFormProps) {
     let isNew: boolean;
     try {
       ({ isNew } = await client.verifyOtp(phone!, code));
-    } catch {
-      setError("Incorrect or expired code. Try again.");
+    } catch (cause) {
+      const message = (cause as Error).message;
+      // Server setup problems keep their reason; anything else is a bad code.
+      setError(
+        SETUP_PROBLEM.test(message)
+          ? message
+          : "Incorrect or expired code. Try again.",
+      );
       return;
     }
     setError("");
@@ -82,91 +116,111 @@ export function LoginForm({ client, onDone }: LoginFormProps) {
 
   if (askName) {
     return (
-      <form onSubmit={saveName} className="space-y-4">
-        <div>
-          <label htmlFor="login-name" className="meta text-neutral-500">
-            Your name
-          </label>
-          <input
-            id="login-name"
-            autoComplete="name"
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="mt-2 h-11 w-full border border-neutral-300 px-3 text-sm outline-none focus:border-neutral-900"
-          />
-        </div>
-        <Button type="submit" size="lg" className="w-full">
-          Continue
-        </Button>
-      </form>
+      <LoginCard title="What's your name?" note="We'll use it on your orders.">
+        <form onSubmit={saveName} className="space-y-4">
+          <div>
+            <label htmlFor="login-name" className="meta text-neutral-500">
+              Your name
+            </label>
+            <input
+              id="login-name"
+              autoComplete="name"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="mt-2 h-11 w-full border border-neutral-300 px-3 text-sm outline-none focus:border-neutral-900"
+            />
+          </div>
+          <Button type="submit" size="lg" className="w-full">
+            Continue
+          </Button>
+        </form>
+      </LoginCard>
     );
   }
 
   if (phone) {
     return (
-      <form onSubmit={verify} noValidate className="space-y-4">
-        <p className="text-sm text-neutral-600">
-          Sent to {displayMobile(phone)}
-        </p>
-        <div>
-          <label htmlFor="login-otp" className="meta text-neutral-500">
-            Enter OTP
-          </label>
-          <input
-            id="login-otp"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={OTP_LENGTH}
-            value={code}
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-            className="mt-2 h-11 w-full border border-neutral-300 px-3 text-center font-mono text-lg tracking-[0.5em] outline-none focus:border-neutral-900"
-          />
-        </div>
-        <FieldError message={error} />
-        <Button type="submit" size="lg" className="w-full">
-          Verify
-        </Button>
-        <button
-          type="button"
-          disabled={wait > 0}
-          onClick={() => send(phone)}
-          className="text-sm font-semibold underline underline-offset-4 disabled:text-neutral-400 disabled:no-underline"
-        >
-          {wait > 0 ? `Resend OTP in ${wait}s` : "Resend OTP"}
-        </button>
-      </form>
+      <LoginCard
+        title="Verify your number"
+        note="Enter the 6-digit code we sent you."
+      >
+        <form onSubmit={verify} noValidate className="space-y-4">
+          <p className="text-sm text-neutral-600">
+            Sent to {displayMobile(phone)}
+          </p>
+          {demoCode && (
+            <p
+              role="status"
+              className="border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+            >
+              Demo mode: use OTP {demoCode}
+            </p>
+          )}
+          <div>
+            <label htmlFor="login-otp" className="meta text-neutral-500">
+              Enter OTP
+            </label>
+            <input
+              id="login-otp"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={OTP_LENGTH}
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+              className="mt-2 h-11 w-full border border-neutral-300 px-3 text-center font-mono text-lg tracking-[0.5em] outline-none focus:border-neutral-900"
+            />
+          </div>
+          <FieldError message={error} />
+          <Button type="submit" size="lg" className="w-full">
+            Verify
+          </Button>
+          <button
+            type="button"
+            disabled={wait > 0}
+            onClick={() => send(phone)}
+            className="text-sm font-semibold underline underline-offset-4 disabled:text-neutral-400 disabled:no-underline"
+          >
+            {wait > 0 ? `Resend OTP in ${wait}s` : "Resend OTP"}
+          </button>
+        </form>
+      </LoginCard>
     );
   }
 
   return (
-    <form onSubmit={requestOtp} noValidate className="space-y-4">
-      <div>
-        <label htmlFor="login-mobile" className="meta text-neutral-500">
-          Mobile number
-        </label>
-        <div className="mt-2 flex border border-neutral-300 focus-within:border-neutral-900">
-          <span
-            aria-hidden
-            className="flex items-center border-r border-neutral-300 px-3 text-sm text-neutral-500"
-          >
-            +91
-          </span>
-          <input
-            id="login-mobile"
-            type="tel"
-            inputMode="numeric"
-            autoComplete="tel-national"
-            value={mobile}
-            onChange={(e) => setMobile(e.target.value)}
-            className="h-11 flex-1 px-3 text-sm outline-none"
-          />
+    <LoginCard
+      title="Log in or sign up"
+      note="We'll text a 6-digit code to your mobile."
+    >
+      <form onSubmit={requestOtp} noValidate className="space-y-4">
+        <div>
+          <label htmlFor="login-mobile" className="meta text-neutral-500">
+            Mobile number
+          </label>
+          <div className="mt-2 flex border border-neutral-300 focus-within:border-neutral-900">
+            <span
+              aria-hidden
+              className="flex items-center border-r border-neutral-300 px-3 text-sm text-neutral-500"
+            >
+              +91
+            </span>
+            <input
+              id="login-mobile"
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel-national"
+              value={mobile}
+              onChange={(e) => setMobile(e.target.value)}
+              className="h-11 flex-1 px-3 text-sm outline-none"
+            />
+          </div>
         </div>
-      </div>
-      <FieldError message={error} />
-      <Button type="submit" size="lg" className="w-full">
-        Get OTP
-      </Button>
-    </form>
+        <FieldError message={error} />
+        <Button type="submit" size="lg" className="w-full">
+          Get OTP
+        </Button>
+      </form>
+    </LoginCard>
   );
 }

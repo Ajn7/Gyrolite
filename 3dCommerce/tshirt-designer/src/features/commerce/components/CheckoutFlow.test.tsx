@@ -15,7 +15,7 @@ function memoryStorage(): BagStorage {
 function fakeClient(overrides: Partial<CheckoutClient> = {}): CheckoutClient {
   return {
     signedIn: vi.fn(async () => false),
-    sendOtp: vi.fn(async () => {}),
+    sendOtp: vi.fn(async () => ({})),
     verifyOtp: vi.fn(async () => ({ isNew: false })),
     saveProfile: vi.fn(async () => {}),
     addToAccountBag: vi.fn(async () => {}),

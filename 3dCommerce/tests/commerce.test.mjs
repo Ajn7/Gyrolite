@@ -25,7 +25,7 @@ test("A.03-A.11 / B.02: versioned artwork, owner isolation, quote, replay, invoi
   };
   try {
     await db.exec(`create role anon; create role authenticated; create role service_role;
- create schema auth; create table auth.users(id uuid primary key,email_confirmed_at timestamptz,email text default 'fixture@example.test');
+ create schema auth; create table auth.users(id uuid primary key,email_confirmed_at timestamptz,email text default 'fixture@example.test',phone text,phone_confirmed_at timestamptz);
  create table auth.sessions(id uuid primary key,user_id uuid,created_at timestamptz default now());
  create function auth.jwt() returns jsonb language sql stable as $$ select current_setting('request.jwt.claims',true)::jsonb $$;
  create function auth.uid() returns uuid language sql stable as $$ select (auth.jwt()->>'sub')::uuid $$;

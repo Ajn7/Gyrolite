@@ -52,6 +52,30 @@ export function api(app: App) {
         await db.auth.signOut({ scope: "local" });
         return reply({ ok: true });
       }
+      if (app === "customer" && action === "otp-send") {
+        const { error } = await db.auth.signInWithOtp({ phone: data.phone });
+        return error
+          ? reply({ error: error.message }, 422)
+          : reply({ ok: true });
+      }
+      if (app === "customer" && action === "otp-verify") {
+        const { error } = await db.auth.verifyOtp({
+          phone: data.phone,
+          token: data.token,
+          type: "sms",
+        });
+        if (error) return reply({ error: error.message }, 401);
+        const profile = await db
+          .from("profiles")
+          .select("display_name")
+          .maybeSingle();
+        return reply({ isNew: !profile.data });
+      }
+      if (app === "customer" && action === "price") {
+        const price = await db.rpc("storefront_price");
+        if (price.error) throw price.error;
+        return reply(price.data);
+      }
       const callback =
         url.origin +
         (app === "customer" ? "/auth/callback" : "/auth/admin-callback");
@@ -176,7 +200,7 @@ export function api(app: App) {
         let query = db
           .from("orders")
           .select(
-            "id,address,billing_address,contact_email,line_details,lines,totals,status,invoice_number,courier,tracking,tracking_url,version,created_at,order_history(status,created_at),payment_attempts(reference,status,currency,amount,created_at)",
+            "id,address,billing_address,contact_email,contact_phone,line_details,lines,totals,status,invoice_number,courier,tracking,tracking_url,version,created_at,order_history(status,created_at),payment_attempts(reference,status,currency,amount,created_at)",
           )
           .order("created_at", { ascending: false })
           .order("id");
@@ -216,7 +240,7 @@ export function api(app: App) {
           .order("id");
         if (cart.error) throw cart.error;
         return reply({
-          user: user.email,
+          user: user.email || user.phone,
           orders: orders.data,
           cart: cart.data,
           revisions: revisions.data,

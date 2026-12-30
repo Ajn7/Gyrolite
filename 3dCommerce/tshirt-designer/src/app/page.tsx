@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { HeaderBag } from "@/features/commerce/HeaderBag";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
@@ -98,16 +99,19 @@ export default function LandingPage() {
             <a href="#features" className="hover:text-neutral-900">
               Features
             </a>
-            <Link href="/account" className="hover:text-neutral-900">Account</Link>
+            <Link href="/orders" className="hover:text-neutral-900">Orders</Link>
             <Link href="/designs" className="hover:text-neutral-900">
               My designs
             </Link>
           </nav>
-          <Link href="/configurator">
-            <Button variant="primary" size="sm">
-              Create your shirt
-            </Button>
-          </Link>
+          <div className="flex items-center gap-3">
+            <HeaderBag />
+            <Link href="/configurator">
+              <Button variant="primary" size="sm">
+                Create your shirt
+              </Button>
+            </Link>
+          </div>
         </div>
       </header>
 

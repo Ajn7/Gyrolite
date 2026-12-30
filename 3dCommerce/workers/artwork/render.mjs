@@ -13,6 +13,11 @@ const fabric = await readFile(
     .replace(/index\.min\.js$|index\.js$/, "index.min.js"),
   "utf8",
 );
+/** Invoice contact line: phone-only customers have no email. */
+export function customerContact(order) {
+  const phone = order.contact_phone?.replace(/^(\d)/, "+$1");
+  return [order.contact_email, phone].filter(Boolean).join(" / ");
+}
 export async function invoice(order, { pool, publish }) {
   const pdf = await PDFDocument.create();
   const font = await pdf.embedFont(StandardFonts.Helvetica);
@@ -33,7 +38,7 @@ export async function invoice(order, { pool, publish }) {
   line("Gyrolite | Local test invoice #" + order.invoice_number);
   line("Order " + order.id);
   line(new Date(order.created_at).toISOString());
-  line("Customer " + order.contact_email);
+  line("Customer " + customerContact(order));
   line("Ship to " + order.address);
   line("Bill to " + order.billing_address);
   for (const item of order.lines) {

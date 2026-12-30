@@ -28,6 +28,17 @@ site_url = "http://127.0.0.1:3000"
 additional_redirect_urls = ["http://127.0.0.1:3000/auth/callback","http://127.0.0.1:3001/auth/admin-callback"]
 [auth.email]
 enable_confirmations = true
+# Mobile OTP sign-in. Locally no SMS is sent: the test numbers below always
+# accept the fixed code. Configure a live SMS provider (e.g. Twilio/MSG91)
+# before production.
+[auth.sms]
+enable_signup = true
+enable_confirmations = true
+template = "Your Gyrolite code is {{ .Code }}"
+max_frequency = "30s"
+[auth.sms.test_otp]
+919876543210 = "123456"
+919000000001 = "123456"
 [auth.mfa.totp]
 enroll_enabled = true
 verify_enabled = true

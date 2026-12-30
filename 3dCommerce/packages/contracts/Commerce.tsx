@@ -20,7 +20,8 @@ type Quote = {
 type Order = {
   address: string;
   billing_address: string;
-  contact_email: string;
+  contact_email: string | null;
+  contact_phone: string | null;
   line_details: {
     line: string;
     name: string;
@@ -565,6 +566,7 @@ export function Commerce({
                         o.id,
                         o.status,
                         o.contact_email,
+                        o.contact_phone,
                         ...(o.payment_attempts ?? []).map((a) => a.reference),
                       ]
                         .join(" ")
@@ -588,7 +590,7 @@ export function Commerce({
                         </p>
                         <details>
                           <summary>Items and delivery details</summary>
-                          <p>{o.contact_email}</p>
+                          <p>{o.contact_email || (o.contact_phone && "+" + o.contact_phone.replace(/^\+/, ""))}</p>
                           <p>Deliver to {o.address}</p>
                           <p>Bill to {o.billing_address}</p>
                           {o.line_details?.map((item) => (

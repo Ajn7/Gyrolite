@@ -12,7 +12,7 @@
     "dev:functions": "supabase functions serve --env-file infra/.env.local",
     "db:migrate": "supabase migration up --local",
     "db:types": "supabase gen types typescript --local > packages/contracts/database.types.ts",
-    "db:test": "node --test tests/commerce.test.mjs",
+    "db:test": "node --test tests/*.test.mjs",
     "test": "npm test -w tshirt-designer && npm run db:test",
     "build": "npm run build --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
@@ -29,18 +29,18 @@
     "test:coupon-race": "node --env-file=workers/artwork/.env.local tests/coupon-race.mjs"
   },
   "devDependencies": {
+    "@aws-sdk/client-s3": "3.888.0",
+    "@aws-sdk/s3-request-presigner": "3.888.0",
     "@electric-sql/pglite": "0.3.14",
-    "supabase": "2.65.5",
     "@playwright/test": "1.56.1",
-    "typescript": "5.9.3",
     "@types/react": "18.3.31",
     "@types/react-dom": "18.3.7",
     "eslint": "8.57.1",
     "eslint-config-next": "14.2.35",
-    "pg": "8.16.3",
-    "@aws-sdk/client-s3": "3.888.0",
-    "@aws-sdk/s3-request-presigner": "3.888.0",
     "pdf-lib": "1.17.1",
-    "sharp": "0.34.4"
+    "pg": "8.16.3",
+    "sharp": "0.34.4",
+    "supabase": "2.65.5",
+    "typescript": "5.9.3"
   }
 }

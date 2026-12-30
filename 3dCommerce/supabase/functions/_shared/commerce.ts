@@ -84,7 +84,12 @@ export function commerce(admin: boolean) {
         });
         if (result.error) throw result.error;
         return reply({ ok: true });
-      } else if (!admin && b.action === "cart")
+      } else if (!admin && b.action === "bag-add")
+        result = await db.rpc("add_design_to_bag", {
+          design: b.design,
+          qty: b.quantity,
+        });
+      else if (!admin && b.action === "cart")
         result = await db.rpc("change_cart", {
           line: b.line,
           revision: b.revision,

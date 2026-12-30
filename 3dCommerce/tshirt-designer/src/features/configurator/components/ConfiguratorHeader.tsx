@@ -22,6 +22,9 @@ import { call } from "@gyrolite/contracts/Commerce";
 import { useSearchParams } from "next/navigation";
 import { ExportEngine } from "../engine/ExportEngine";
 import { ExportDialog } from "./ExportDialog";
+import { SizePicker } from "@/features/commerce/components/SizePicker";
+import { guestBag } from "@/features/commerce/browser";
+import { addDesignToBag } from "@/features/commerce/lib/addToBag";
 
 export function ConfiguratorHeader() {
   const projectName = useDesignerStore((s) => s.projectName);
@@ -46,9 +49,11 @@ export function ConfiguratorHeader() {
   const search=useSearchParams();
   const localRecoveryKey="tshirt-designer:recovery:"+(search.get("id")??"new");
   const line = search.get("line");
-  const handleSave = async (cart=false, copy=false) => {
+  const [picking, setPicking] = useState(false);
+  /** Resolves true when the design was saved (errors are shown in the bar). */
+  const handleSave = async (cart=false, copy=false): Promise<boolean> => {
     const store = useDesignerStore.getState();
-    if (!store.canvasReady || store.isRestoring) return;
+    if (!store.canvasReady || store.isRestoring) return false;
     const project = store.toProject();
     const stillCurrent=()=>{
       const latest=useDesignerStore.getState().toProject();
@@ -64,7 +69,7 @@ export function ConfiguratorHeader() {
       if (copy || (line && !cart)) {
         await designRepository.saveDesign({...document,revision:undefined,id:crypto.randomUUID(),name:document.name+" (copy)"});
         setError("A separate editable copy was saved to My designs.");
-        return;
+        return true;
       }
       if (line && cart && project.revision) {
         await call("replace-line",{line,expected:project.revision.id,design:await prepareOrder(document)});
@@ -76,19 +81,34 @@ export function ConfiguratorHeader() {
         await designRepository.saveDesign(document);
         if(cart) await call("import",{design:await prepareOrder(document)});
       }
-      if(cart) { window.location.assign("/account"); return; }
+      if(cart) { window.location.assign("/account"); return true; }
       if (stillCurrent()) {
         if(!project.revision){try{localStorage.removeItem(localRecoveryKey);}catch{}}
         useDesignerStore.setState({ isDirty: false });
         setSaved(true);
         setTimeout(() => setSaved(false), 1800);
       }
+      return true;
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Save failed. Keep this tab open and retry.");
+      return false;
     } finally {
       store.setCameraView(store.cameraView);
       setSaving(false);
     }
+  };
+
+  /** Save the design in this browser in the chosen size, then add it to the guest bag. */
+  const addToBag = (size: string) => {
+    setPicking(false);
+    return addDesignToBag(size, {
+      setSize: (value) => useDesignerStore.setState({ size: value, isDirty: true }),
+      project: () => useDesignerStore.getState().toProject(),
+      save: () => handleSave(),
+      addToServerCart: async () => void (await handleSave(true)),
+      bag: guestBag(),
+      navigate: (path) => window.location.assign(path),
+    });
   };
 
   const handleExport = async () => {
@@ -187,8 +207,25 @@ export function ConfiguratorHeader() {
       </Button>
 
       {error && <div role="alert" className="absolute inset-x-0 top-14 z-50 bg-red-50 px-4 py-2 text-sm">{error} {error.toLowerCase().includes("stale")&&<><button onClick={()=>window.location.reload()} className="underline">Reload revision</button> <button className="underline" onClick={()=>handleSave(false,true)}>Save as local copy</button></>}</div>}
-      <button className="text-xs font-semibold" aria-label={line?"Update cart line":"Add to cart"} disabled={!ready||saving||exporting} onClick={()=>handleSave(true)}>{line?"Update line":"+ Cart"}</button>
-      <Link className="text-xs underline" href="/account">Account</Link>
+      {line ? (
+        <button className="text-xs font-semibold" aria-label="Update cart line" disabled={!ready||saving||exporting} onClick={()=>handleSave(true)}>Update line</button>
+      ) : (
+        <Button variant="primary" size="sm" disabled={!ready||saving||exporting} onClick={()=>setPicking(true)}>
+          Add to bag
+        </Button>
+      )}
+      <Link className="text-xs underline" href="/orders">Orders</Link>
+      {picking && (
+        <div role="dialog" aria-modal="true" aria-label="Choose a size" className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" onClick={(e)=>{if(e.target===e.currentTarget)setPicking(false);}}>
+          <div className="w-full max-w-sm bg-white p-6">
+            <div className="mb-4 flex items-center justify-between">
+              <span className="meta text-neutral-500">Choose a size</span>
+              <button className="text-sm underline" onClick={()=>setPicking(false)}>Close</button>
+            </div>
+            <SizePicker onAdd={addToBag} />
+          </div>
+        </div>
+      )}
       <ConfirmDialog
         open={confirmReset}
         title="Reset the entire design?"

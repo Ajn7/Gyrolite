@@ -255,4 +255,12 @@ describe("createHttpClient", () => {
 
     expect(transport.post).toHaveBeenCalledWith("remove-address", { target: "a1" });
   });
+
+  it("should_return_the_demo_code_when_the_server_is_in_demo_mode", async () => {
+    const transport = fakeTransport({ "otp-send": { ok: true, demoCode: "123456" } });
+
+    const sent = await build(transport).sendOtp("+917736708030");
+
+    expect(sent).toEqual({ demoCode: "123456" });
+  });
 });

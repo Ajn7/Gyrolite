@@ -1,7 +1,12 @@
+/** `demoCode` is set when the server runs in demo mode (no SMS sent). */
+export interface OtpSent {
+  demoCode?: string;
+}
+
 /** Everything the shopper screens need from the backend. Faked in tests. */
 export interface CommerceClient {
   /** Send a 6-digit OTP by SMS to an E.164 number. */
-  sendOtp(phone: string): Promise<void>;
+  sendOtp(phone: string): Promise<OtpSent>;
   /** Verify the OTP; `isNew` is true when the account has no name yet. */
   verifyOtp(phone: string, code: string): Promise<{ isNew: boolean }>;
   /** Save the customer's display name (first login only). */

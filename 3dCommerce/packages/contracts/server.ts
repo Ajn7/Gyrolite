@@ -1,6 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
+import { demoOtpCode, demoSignIn } from "./demoOtp";
 
 export type App = "customer" | "admin";
 export function connection(app: App) {
@@ -51,6 +53,39 @@ export function api(app: App) {
       if (action === "logout") {
         await db.auth.signOut({ scope: "local" });
         return reply({ ok: true });
+      }
+      const demoCode = app === "customer" ? demoOtpCode(process.env) : null;
+      if (demoCode && action === "otp-send")
+        // Demo mode: no SMS. The login screen shows the fixed code.
+        return reply({ ok: true, demoCode });
+      if (demoCode && action === "otp-verify") {
+        const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
+        if (!secret)
+          return reply(
+            {
+              error:
+                "Demo OTP needs SUPABASE_SERVICE_ROLE_KEY in tshirt-designer/.env.local.",
+            },
+            503,
+          );
+        const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, secret, {
+          auth: { persistSession: false, autoRefreshToken: false },
+        });
+        try {
+          await demoSignIn(data.phone, data.token, {
+            code: demoCode,
+            secret,
+            signIn: (credentials) => db.auth.signInWithPassword(credentials),
+            createUser: (user) => admin.auth.admin.createUser(user),
+          });
+        } catch (error) {
+          return reply({ error: (error as Error).message }, 401);
+        }
+        const profile = await db
+          .from("profiles")
+          .select("display_name")
+          .maybeSingle();
+        return reply({ isNew: !profile.data });
       }
       if (app === "customer" && action === "otp-send") {
         const { error } = await db.auth.signInWithOtp({ phone: data.phone });

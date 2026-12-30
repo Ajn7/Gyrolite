@@ -1,6 +1,7 @@
 import type { DesignProject } from "@/features/configurator/types";
 import type {
   OrderDetail,
+  OtpSent,
   OrderStatus,
   OrderSummary,
   PaymentOutcome,
@@ -84,8 +85,9 @@ export function createHttpClient({
   // Local stacks price "fixture" quotes; those are settled without Razorpay.
   let fixture = false;
   return {
-    async sendOtp(phone: string) {
-      await transport.post("otp-send", { phone });
+    async sendOtp(phone: string): Promise<OtpSent> {
+      const reply = await transport.post("otp-send", { phone });
+      return typeof reply.demoCode === "string" ? { demoCode: reply.demoCode } : {};
     },
     async verifyOtp(phone: string, code: string) {
       const reply = await transport.post("otp-verify", { phone, token: code });

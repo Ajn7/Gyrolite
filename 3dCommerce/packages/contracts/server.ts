@@ -23,9 +23,22 @@ export function connection(app: App) {
   });
 }
 
+// Next rewrites loopback hosts in request.url to "localhost". Restore the host the
+// browser used so origin checks and auth redirects match it. Other hosts are left
+// alone: a client-supplied Host header must not choose where auth links point.
+export function requestOrigin(request: Request) {
+  const url = new URL(request.url);
+  const host = request.headers.get("host") ?? "";
+  return url.hostname === "localhost" &&
+    /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host)
+    ? url.protocol + "//" + host
+    : url.origin;
+}
+
 export function api(app: App) {
   return async function handler(request: Request) {
     const url = new URL(request.url);
+    const origin = requestOrigin(request);
     const requestId = crypto.randomUUID();
     const reply = (body: unknown, status = 200) =>
       NextResponse.json(body, {
@@ -34,7 +47,7 @@ export function api(app: App) {
       });
     if (
       request.method === "POST" &&
-      request.headers.get("origin") !== url.origin
+      request.headers.get("origin") !== origin
     )
       return reply({ error: "Origin denied" }, 403);
     try {
@@ -77,7 +90,7 @@ export function api(app: App) {
         return reply(price.data);
       }
       const callback =
-        url.origin +
+        origin +
         (app === "customer" ? "/auth/callback" : "/auth/admin-callback");
       if (
         app === "customer" &&
@@ -304,7 +317,7 @@ export function callback(app: App) {
       ? await connection(app).auth.exchangeCodeForSession(code)
       : null;
     const path = app === "customer" ? "/account" : "/";
-    const target = new URL(path, url.origin);
+    const target = new URL(path, requestOrigin(request));
     if (!result || result.error)
       target.searchParams.set(
         "authError",

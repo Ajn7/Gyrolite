@@ -6,7 +6,7 @@ import type { CommerceClient } from "../client";
 
 function fakeClient() {
   return {
-    sendOtp: vi.fn<CommerceClient["sendOtp"]>(async () => {}),
+    sendOtp: vi.fn<CommerceClient["sendOtp"]>(async () => ({})),
     verifyOtp: vi.fn<CommerceClient["verifyOtp"]>(async () => ({
       isNew: false,
     })),
@@ -120,5 +120,49 @@ describe("LoginForm", () => {
       saved: client.saveProfile.mock.calls[0],
       done: onDone.mock.calls.length,
     }).toEqual({ saved: ["Asha K"], done: 1 });
+  });
+
+  it("should_show_the_demo_code_when_the_server_is_in_demo_mode", async () => {
+    const client = fakeClient();
+    client.sendOtp.mockResolvedValue({ demoCode: "123456" });
+
+    await atOtpScreen(client);
+
+    expect(screen.getByRole("status").textContent).toBe("Demo mode: use OTP 123456");
+  });
+
+  it("should_explain_when_the_otp_cannot_be_sent", async () => {
+    const client = fakeClient();
+    client.sendOtp.mockRejectedValue(new Error("Phone signups are disabled"));
+    render(<LoginForm client={client} onDone={() => {}} />);
+    const user = userEvent.setup();
+
+    await user.type(screen.getByLabelText("Mobile number"), "7736708030");
+    await user.click(screen.getByRole("button", { name: "Get OTP" }));
+
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "Couldn't send the code. Phone signups are disabled",
+    );
+  });
+
+  it("should_show_the_server_reason_when_verification_fails_for_a_setup_problem", async () => {
+    const client = fakeClient();
+    client.verifyOtp.mockRejectedValue(
+      new Error("Demo OTP needs SUPABASE_SERVICE_ROLE_KEY in tshirt-designer/.env.local."),
+    );
+    const { user } = await atOtpScreen(client);
+
+    await user.type(screen.getByLabelText("Enter OTP"), "123456");
+    await user.click(screen.getByRole("button", { name: "Verify" }));
+
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "Demo OTP needs SUPABASE_SERVICE_ROLE_KEY in tshirt-designer/.env.local.",
+    );
+  });
+
+  it("should_introduce_the_login_with_a_heading", () => {
+    render(<LoginForm client={fakeClient()} onDone={() => {}} />);
+
+    expect(screen.getByRole("heading", { name: "Log in or sign up" })).toBeTruthy();
   });
 });

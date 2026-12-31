@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "./Button";
 
 interface ConfirmDialogProps {
@@ -10,7 +10,8 @@ interface ConfirmDialogProps {
   confirmLabel?: string;
   cancelLabel?: string;
   destructive?: boolean;
-  onConfirm: () => void;
+  /** May be async; the confirm button shows a spinner until it settles. */
+  onConfirm: () => void | Promise<void>;
   onCancel: () => void;
 }
 
@@ -25,23 +26,39 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const [confirming, setConfirming] = useState(false);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onCancel();
+      if (e.key === "Escape" && !confirming) onCancel();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, onCancel]);
+  }, [open, onCancel, confirming]);
+
+  // Reset the busy state whenever the dialog is reopened.
+  useEffect(() => {
+    if (!open) setConfirming(false);
+  }, [open]);
 
   if (!open) return null;
+
+  const confirm = async () => {
+    setConfirming(true);
+    try {
+      await onConfirm();
+    } finally {
+      setConfirming(false);
+    }
+  };
 
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-white/70 p-4"
       role="dialog"
       aria-modal="true"
-      onClick={onCancel}
+      onClick={() => !confirming && onCancel()}
     >
       <div
         className="w-full max-w-sm border border-neutral-900 bg-white p-6"
@@ -52,12 +69,13 @@ export function ConfirmDialog({
           <p className="mt-2 text-sm text-neutral-500">{description}</p>
         )}
         <div className="mt-6 flex justify-end gap-2">
-          <Button variant="outline" onClick={onCancel}>
+          <Button variant="outline" onClick={onCancel} disabled={confirming}>
             {cancelLabel}
           </Button>
           <Button
             variant={destructive ? "danger" : "primary"}
-            onClick={onConfirm}
+            onClick={() => void confirm()}
+            loading={confirming}
           >
             {confirmLabel}
           </Button>

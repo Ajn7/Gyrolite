@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { BagView, type BagViewLine } from "./BagView";
+import { PageLoading } from "@/components/ui/PageLoading";
+import { designRepository } from "@/features/configurator/services/LocalDesignRepository";
 import type { createGuestBag } from "../lib/guestBag";
 import { mergeGuestBag, type BagSyncClient } from "../lib/mergeGuestBag";
 import type { AccountBagLine } from "../httpClient";
@@ -31,14 +33,29 @@ export function BagScreen({ client, bag, onCheckout }: BagScreenProps) {
   const [account, setAccount] = useState<AccountBagLine[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [guest, setGuest] = useState<BagViewLine[] | null>(null);
+  const [pendingKey, setPendingKey] = useState<string | null>(null);
+  const [checkingOut, setCheckingOut] = useState(false);
 
-  const showGuest = useCallback(
-    () =>
-      setGuest(
-        bag.lines().map((l) => ({ ...l, key: guestKey(l.designId, l.size) })),
-      ),
-    [bag],
-  );
+  const showGuest = useCallback(async () => {
+    const raw = bag.lines();
+    // Each guest line links back to its design and shows its saved preview when
+    // the design still lives in this browser (best-effort — falls back to a swatch).
+    const lines: BagViewLine[] = await Promise.all(
+      raw.map(async (l) => ({
+        key: guestKey(l.designId, l.size),
+        name: l.name,
+        size: l.size,
+        color: l.color,
+        qty: l.qty,
+        href: `/configurator?id=${l.designId}`,
+        preview: await designRepository
+          .loadDesign(l.designId)
+          .then((d) => d?.preview ?? null)
+          .catch(() => null),
+      })),
+    );
+    setGuest(lines);
+  }, [bag]);
   const showAccount = useCallback(
     () =>
       client.accountBag().then((lines) => {
@@ -72,8 +89,14 @@ export function BagScreen({ client, bag, onCheckout }: BagScreenProps) {
 
   const onQty = async (key: string, qty: number) => {
     if (account) {
-      await client.setAccountQty(findAccount(key), qty);
-      return showAccount();
+      setPendingKey(key);
+      try {
+        await client.setAccountQty(findAccount(key), qty);
+        await showAccount();
+      } finally {
+        setPendingKey(null);
+      }
+      return;
     }
     const line = findGuest(key);
     bag.setQty(line.designId, line.size, qty);
@@ -93,14 +116,19 @@ export function BagScreen({ client, bag, onCheckout }: BagScreenProps) {
       </p>
     );
   const lines = account ?? guest;
-  if (!lines) return null;
+  if (!lines) return <PageLoading label="Loading your bag…" />;
   return (
     <BagView
       lines={lines}
       price={price}
       onQty={onQty}
       onRemove={onRemove}
-      onCheckout={onCheckout}
+      onCheckout={() => {
+        setCheckingOut(true);
+        onCheckout();
+      }}
+      pendingKey={pendingKey}
+      checkingOut={checkingOut}
     />
   );
 }

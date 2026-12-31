@@ -72,7 +72,8 @@ export function PaymentStep({
         size="lg"
         className="mt-5 w-full"
         onClick={payNow}
-        disabled={busy}
+        loading={busy}
+        status={!busy && failed ? "error" : undefined}
       >
         {busy
           ? "Processing…"

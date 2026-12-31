@@ -50,6 +50,22 @@ export function ConfiguratorHeader() {
   const localRecoveryKey="tshirt-designer:recovery:"+(search.get("id")??"new");
   const line = search.get("line");
   const [picking, setPicking] = useState(false);
+
+  /**
+   * Capture both previews behind a viewport mask, so the camera rotating to the
+   * back and back to the front isn't seen as a glitch. The mask is held a beat
+   * longer than the capture to cover the camera easing home.
+   */
+  const captureBoth = async () => {
+    const store = useDesignerStore.getState();
+    store.setCapturing(true);
+    try {
+      return await new ExportEngine(store.setCameraView).exportBoth();
+    } finally {
+      setTimeout(() => useDesignerStore.getState().setCapturing(false), 600);
+    }
+  };
+
   /** Resolves true when the design was saved (errors are shown in the bar). */
   const handleSave = async (cart=false, copy=false): Promise<boolean> => {
     const store = useDesignerStore.getState();
@@ -63,7 +79,7 @@ export function ConfiguratorHeader() {
     setSaving(true);
     setError("");
     try {
-      const images = await new ExportEngine(store.setCameraView).exportBoth();
+      const images = await captureBoth();
       if(!stillCurrent())throw Error("The design changed while previews were being captured. Save again to include your latest edits.");
       const document = { ...project, preview: images.front, backPreview: images.back };
       if (copy || (line && !cart)) {
@@ -116,7 +132,7 @@ export function ConfiguratorHeader() {
     setExporting(true);
     setError("");
     try {
-      setExportImages(await new ExportEngine(store.setCameraView).exportBoth());
+      setExportImages(await captureBoth());
     } catch {
       setError("Could not export both previews. Please retry.");
     } finally {

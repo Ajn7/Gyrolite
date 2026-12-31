@@ -56,11 +56,14 @@ interface DesignerState {
   // status
   isDirty: boolean;
   isEditorOpen: boolean;
+  /** True while the export engine is rotating the camera to capture previews. */
+  isCapturing: boolean;
 
   // ---- actions ----
   initProject: (project?: DesignProject | null) => void;
   setActiveTool: (tool: ToolId) => void;
   setEditorOpen: (open: boolean) => void;
+  setCapturing: (value: boolean) => void;
   setActiveSide: (side: Side2D) => void;
   setCameraView: (view: CameraView) => void;
   resetCamera: () => void;
@@ -114,6 +117,7 @@ export const useDesignerStore = create<DesignerState>((set, get) => ({
   isRestoring: false,
   isDirty: false,
   isEditorOpen: false,
+  isCapturing: false,
 
   initProject: (project) => {
     const product = getProduct(project?.productId ?? "classic-tee");
@@ -139,6 +143,8 @@ export const useDesignerStore = create<DesignerState>((set, get) => ({
     set({ activeTool: tool, isEditorOpen: tool !== "product" }),
 
   setEditorOpen: (open) => set({ isEditorOpen: open }),
+
+  setCapturing: (value) => set({ isCapturing: value }),
 
   setActiveSide: (side) => {
     fabricController.setActiveSide(side);

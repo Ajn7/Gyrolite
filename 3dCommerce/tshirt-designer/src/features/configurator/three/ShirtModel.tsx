@@ -29,17 +29,19 @@ interface ShirtModelProps {
 }
 
 export function ShirtModel({ product, color }: ShirtModelProps) {
-  const { scene } = useGLTF(product.modelUrl);
-  const { gl, camera } = useThree();
+  // `modelScene` is the raw GLB (default material, no lights). `scene` is the
+  // live R3F root — the colored mesh, decals and lighting the shopper sees.
+  const { scene: modelScene } = useGLTF(product.modelUrl);
+  const { gl, camera, scene } = useThree();
 
   // Find the first mesh in the GLB so we don't hardcode a node name.
   const source = useMemo<THREE.Mesh | null>(() => {
     let found: THREE.Mesh | null = null;
-    scene.traverse((o) => {
+    modelScene.traverse((o) => {
       if (!found && (o as THREE.Mesh).isMesh) found = o as THREE.Mesh;
     });
     return found;
-  }, [scene]);
+  }, [modelScene]);
 
   // Apply the product's fit (e.g. oversized cut) to a copy of the geometry so
   // the cached GLB stays untouched. Original normals are kept: recomputing
@@ -91,7 +93,9 @@ export function ShirtModel({ product, color }: ShirtModelProps) {
   const frontTex = useSideTexture("front");
   const backTex = useSideTexture("back");
 
-  // Register a clean-view capture for the export engine.
+  // Register a clean-view capture for the export engine. It renders the live
+  // R3F root scene (colored shirt + decals + lighting) — not the raw GLB, which
+  // has no lights and would read back as a flat black silhouette.
   useEffect(() => {
     sceneCapture.register({
       render: () => {

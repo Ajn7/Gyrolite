@@ -42,8 +42,9 @@ export function ToolSidebar() {
             onClick={() => setActiveTool(tool.id)}
             title={tool.label}
             aria-pressed={active}
+            style={{ animationDelay: `${i * 55}ms` }}
             className={cn(
-              "relative flex flex-col items-center gap-1.5 border-b border-neutral-200 py-4 text-[11px] font-semibold transition",
+              "anim-panel-left relative flex flex-col items-center gap-1.5 border-b border-neutral-200 py-4 text-[11px] font-semibold transition",
               active
                 ? "bg-neutral-900 text-white"
                 : "text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900",

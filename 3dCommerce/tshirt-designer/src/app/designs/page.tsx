@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Copy, Pencil, Plus, Shirt, Trash2 } from "lucide-react";
+import { Check, Copy, Loader2, Pencil, Plus, Shirt, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { Reveal } from "@/components/motion";
 import { designRepository } from "@/features/configurator/services/LocalDesignRepository";
 import type { DesignProject } from "@/features/configurator/types";
 import { timeAgo } from "@/lib/utils";
@@ -13,6 +14,8 @@ export default function DesignsPage() {
   const [designs, setDesigns] = useState<DesignProject[]>([]);
   const [loading, setLoading] = useState(true);
   const [toDelete, setToDelete] = useState<DesignProject | null>(null);
+  const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
+  const [backedUp, setBackedUp] = useState(false);
 
   const [error, setError] = useState("");
   const refresh = async () => {
@@ -26,8 +29,10 @@ export default function DesignsPage() {
   }, []);
 
   const duplicate = async (id: string) => {
+    setDuplicatingId(id);
     try { await designRepository.duplicateDesign(id); await refresh(); }
     catch { setError("Could not duplicate this design. Check browser storage and retry."); }
+    finally { setDuplicatingId(null); }
   };
 
   const remove = async (id: string) => {
@@ -58,38 +63,39 @@ export default function DesignsPage() {
 
       <main className="mx-auto max-w-7xl px-4 py-10 sm:px-8">
         <div className="flex flex-col gap-4 border-b border-rule pb-6 sm:flex-row sm:items-start sm:justify-between">
-          <div>
+          <Reveal>
             <h1 className="text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl">
               My designs
             </h1>
             <p className="mt-3 flex flex-wrap gap-x-3 text-sm text-neutral-800 sm:text-base">
               <span>Saved locally</span>
-              <button className="underline" onClick={()=>{
+              <button className="inline-flex items-center gap-1 underline" onClick={()=>{
                 try{
                   const raw=localStorage.getItem("tshirt-designer:projects:v1");
                   if(raw===null){setError("There are no local designs to back up.");return;}
                   const url=URL.createObjectURL(new Blob([raw],{type:"application/json"}));
                   const a=document.createElement("a");a.href=url;a.download="gyrolite-designs-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+                  setError("");setBackedUp(true);setTimeout(()=>setBackedUp(false),2000);
                 }catch{setError("Browser storage is unavailable.");}
-              }}>Download local backup</button>
+              }}>{backedUp&&<Check aria-hidden className="h-3.5 w-3.5 text-emerald-600" />}{backedUp?"Backup downloaded":"Download local backup"}</button>
               <span aria-hidden>/</span>
               <span>This browser only</span>
             </p>
-          </div>
-          <div className="shrink-0 sm:text-right">
+          </Reveal>
+          <Reveal delay={90} className="shrink-0 sm:text-right">
             <div className="text-xs font-bold uppercase tracking-wide sm:text-sm">
               Design archive
             </div>
             <div className="meta mt-3 text-neutral-500">
               {loading ? "—" : `${pad(designs.length)} designs`}
             </div>
-          </div>
+          </Reveal>
         </div>
 
         {error ? <p role="alert">{error}</p> : loading ? (
           <div className="meta mt-10 text-neutral-400">Loading…</div>
         ) : designs.length === 0 ? (
-          <div className="flex flex-col items-start py-20">
+          <div className="anim-fade-up flex flex-col items-start py-20">
             <span className="meta text-neutral-400">00</span>
             <h2 className="mt-4 text-xl font-bold tracking-tight text-neutral-900">
               No designs yet
@@ -107,19 +113,25 @@ export default function DesignsPage() {
         ) : (
           <ul className="grid grid-cols-2 gap-x-4 gap-y-10 pt-8 sm:grid-cols-3 lg:grid-cols-5">
             {designs.map((d, i) => (
-              <li key={d.id} className="group">
+              <Reveal
+                as="li"
+                key={d.id}
+                variant="tile"
+                delay={Math.min(i, 11) * 55}
+                className="group"
+              >
                 <Link href={`/configurator?id=${d.id}`}>
-                  <div className="flex aspect-square items-center justify-center bg-white">
+                  <div className="flex aspect-square items-center justify-center overflow-hidden bg-white ring-1 ring-transparent transition duration-500 ease-out group-hover:-translate-y-1 group-hover:shadow-[0_24px_48px_-24px_rgba(0,0,0,0.35)] group-hover:ring-black/10">
                     {d.preview ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={d.preview}
                         alt={d.name}
-                        className="h-full w-full object-contain transition group-hover:scale-[1.02]"
+                        className="h-full w-full object-contain transition duration-500 ease-out group-hover:scale-[1.04]"
                       />
                     ) : (
                       <Shirt
-                        className="h-16 w-16 text-neutral-200"
+                        className="h-16 w-16 text-neutral-200 transition duration-500 group-hover:scale-110 group-hover:text-neutral-300"
                         strokeWidth={1}
                       />
                     )}
@@ -151,9 +163,15 @@ export default function DesignsPage() {
                     title="Duplicate"
                     aria-label={`Duplicate ${d.name}`}
                     onClick={() => duplicate(d.id)}
-                    className="flex h-8 w-8 items-center justify-center text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
+                    disabled={duplicatingId === d.id}
+                    aria-busy={duplicatingId === d.id || undefined}
+                    className="flex h-8 w-8 items-center justify-center text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 disabled:opacity-50"
                   >
-                    <Copy className="h-3.5 w-3.5" />
+                    {duplicatingId === d.id ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5" />
+                    )}
                   </button>
                   <button
                     title="Delete"
@@ -164,7 +182,7 @@ export default function DesignsPage() {
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
-              </li>
+              </Reveal>
             ))}
           </ul>
         )}
@@ -176,7 +194,9 @@ export default function DesignsPage() {
         description="This permanently removes the design from this browser."
         confirmLabel="Delete"
         onCancel={() => setToDelete(null)}
-        onConfirm={() => toDelete && remove(toDelete.id)}
+        onConfirm={() => {
+          if (toDelete) return remove(toDelete.id);
+        }}
       />
     </div>
   );

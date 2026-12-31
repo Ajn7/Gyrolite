@@ -79,3 +79,164 @@ input[type="range"]::-moz-range-thumb {
   font-weight: 100 900;
   font-display: swap;
 }
+
+/* ------------------------------------------------------------------ *
+ * Landing page: Apple-style motion tokens, reveal + glass primitives.
+ * Transform/opacity only (GPU), with full prefers-reduced-motion fallback.
+ * ------------------------------------------------------------------ */
+:root {
+  --ease-out-quint: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition:
+    opacity 0.8s var(--ease-out-quint),
+    transform 0.8s var(--ease-out-quint);
+  will-change: opacity, transform;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Gallery-tile variant of .reveal: adds a gentle scale for a "settling" feel. */
+.reveal-tile {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0) scale(0.965);
+  transition:
+    opacity 0.7s var(--ease-out-quint),
+    transform 0.7s var(--ease-out-quint);
+  will-change: opacity, transform;
+}
+.reveal-tile.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Translucent frosted surface for the sticky nav and small hint pills. */
+.glass {
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+
+/* ------------------------------------------------------------------ *
+ * Keyframe primitives for mount transitions (login steps, notices).
+ * ------------------------------------------------------------------ */
+@keyframes gy-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes gy-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes gy-shake {
+  10%,
+  90% {
+    transform: translateX(-1px);
+  }
+  20%,
+  80% {
+    transform: translateX(2px);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(-4px);
+  }
+  40%,
+  60% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes gy-panel-left {
+  from {
+    opacity: 0;
+    transform: translate3d(-18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes gy-panel-right {
+  from {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.anim-fade-up {
+  animation: gy-fade-up 0.55s var(--ease-out-quint) both;
+}
+.anim-pop {
+  animation: gy-pop 0.5s var(--ease-out-quint) both;
+}
+.anim-shake {
+  animation: gy-shake 0.45s ease both;
+}
+/* Directional slide-ins for the studio side panels. */
+.anim-panel-left {
+  animation: gy-panel-left 0.5s var(--ease-out-quint) both;
+}
+.anim-panel-right {
+  animation: gy-panel-right 0.5s var(--ease-out-quint) both;
+}
+
+/* Soft lift for interactive cards/tiles on hover. */
+.lift {
+  transition:
+    transform 0.4s var(--ease-out-quint),
+    box-shadow 0.4s var(--ease-out-quint);
+}
+.lift:hover {
+  transform: translate3d(0, -4px, 0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal-tile {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .anim-fade-up,
+  .anim-pop,
+  .anim-shake,
+  .anim-panel-left,
+  .anim-panel-right {
+    animation: none !important;
+  }
+  .lift:hover {
+    transform: none;
+  }
+}

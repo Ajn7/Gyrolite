@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { LoginForm } from "@/features/commerce/components/LoginForm";
 import { shop } from "@/features/commerce/browser";
+import { PageLoading } from "@/components/ui/PageLoading";
 
 /** Shows OTP login until the shopper is signed in, then the children. */
 export function SignInGate({ children }: { children: ReactNode }) {
@@ -17,7 +18,7 @@ export function SignInGate({ children }: { children: ReactNode }) {
         {error}
       </p>
     );
-  if (signedIn === null) return null;
+  if (signedIn === null) return <PageLoading label="Checking your session…" />;
   if (!signedIn) return <LoginForm client={shop} onDone={() => setSignedIn(true)} />;
   return <>{children}</>;
 }

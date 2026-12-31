@@ -2,10 +2,12 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   AccountFields,
+  Btn,
   Coupons,
   type Profile,
   type Address,
 } from "./AccountFields";
+import { AdminDashboard } from "./AdminDashboard";
 import type { FormEvent, ReactNode } from "react";
 
 type Quote = {
@@ -116,7 +118,10 @@ export function Commerce({
   const [filter, setFilter] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const act = { pending, done };
   const [quote, setQuote] = useState<Quote | null>(null);
   const [key, setKey] = useState("");
   const [files, setFiles] = useState<
@@ -162,6 +167,8 @@ export function Commerce({
     setError("");
     setMessage("");
     setBusy(true);
+    setPending(action);
+    setDone(null);
     try {
       const result = await call(action, {
         ...data,
@@ -244,10 +251,17 @@ export function Commerce({
           "",
       );
       await refresh();
+      // Flash a success tick on the button that just completed in place.
+      setDone(action);
+      window.setTimeout(
+        () => setDone((d) => (d === action ? null : d)),
+        1900,
+      );
     } catch (e) {
       setError((e as Error).message);
     } finally {
       setBusy(false);
+      setPending(null);
     }
   }
   return (
@@ -293,31 +307,44 @@ export function Commerce({
               autoComplete="current-password"
             />
           </label>
-          <button value="login">Sign in</button>
+          <Btn action="login" {...act}>
+            Sign in
+          </Btn>
           {!admin && (
             <>
-              <button value="register">Create account</button>
-              <button value="recover">Reset password</button>
-              <button value="resend">Resend verification</button>
-              <button value="google" formNoValidate>
+              <Btn action="register" {...act}>
+                Create account
+              </Btn>
+              <Btn action="recover" {...act}>
+                Reset password
+              </Btn>
+              <Btn action="resend" {...act}>
+                Resend verification
+              </Btn>
+              <Btn action="google" {...act} formNoValidate>
                 Continue with Google
-              </button>
+              </Btn>
             </>
           )}
-          <button value="logout" formNoValidate>
+          <Btn action="logout" {...act} formNoValidate>
             Clear session
-          </button>
+          </Btn>
         </form>
       ) : (
         <>
           <form onSubmit={submit}>
-            <span>{state.user}</span> <button value="logout">Sign out</button>
+            <span>{state.user}</span>{" "}
+            <Btn action="logout" {...act}>
+              Sign out
+            </Btn>
           </form>
           {state.mfa ? (
             <form onSubmit={submit}>
               <h2>Authenticator verification</h2>
               {!state.factor && !factor && (
-                <button value="enroll">Set up authenticator</button>
+                <Btn action="enroll" {...act}>
+                  Set up authenticator
+                </Btn>
               )}
               {qr && (
                 <img
@@ -333,13 +360,15 @@ export function Commerce({
                     Six-digit code
                     <input name="code" pattern="[0-9]{6}" required />
                   </label>
-                  <button value="verify">Verify</button>
+                  <Btn action="verify" {...act}>
+                    Verify
+                  </Btn>
                 </>
               )}
             </form>
           ) : (
             <>
-              {(!admin || section === "security" || section === "overview") && (
+              {(!admin || section === "security") && (
                 <details>
                   <summary>Change password</summary>
                   <form onSubmit={submit}>
@@ -354,10 +383,6 @@ export function Commerce({
                             required
                           />
                         </label>
-                        <label>
-                          Authenticator code
-                          <input name="otp" pattern="[0-9]{6}" required />
-                        </label>
                       </>
                     )}
                     <label>
@@ -370,16 +395,19 @@ export function Commerce({
                         minLength={8}
                       />
                     </label>
-                    <button value="password">Update password</button>
+                    <Btn action="password" {...act}>
+                      Update password
+                    </Btn>
                   </form>
                 </details>
               )}
               {admin ? (
-                ["coupons", "reports", "overview"].includes(section) ? (
+                ["coupons", "reports"].includes(section) ? (
                   <Coupons
                     submit={submit}
                     codes={state.codes ?? []}
                     section={section}
+                    {...act}
                   />
                 ) : null
               ) : (
@@ -387,6 +415,7 @@ export function Commerce({
                   submit={submit}
                   profile={state.profile}
                   addresses={state.addresses ?? []}
+                  {...act}
                 />
               )}
               {!admin && (
@@ -450,7 +479,9 @@ export function Commerce({
                             required
                           />
                         </label>
-                        <button value="cart">Update line</button>
+                        <Btn action="cart" {...act}>
+                          Update line
+                        </Btn>
                       </form>
                     ))}
                   </section>
@@ -492,7 +523,9 @@ export function Commerce({
                             <textarea name="billing" required minLength={5} />
                           </label>
                         )}
-                        <button value="quote">Review total</button>
+                        <Btn action="quote" {...act}>
+                          Review total
+                        </Btn>
                         {quote && (
                           <>
                             <dl>
@@ -516,7 +549,9 @@ export function Commerce({
                                 Development prices &middot; simulated payment
                               </p>
                             )}
-                            <button value="order">Place order</button>
+                            <Btn action="order" {...act}>
+                              Place order
+                            </Btn>
                           </>
                         )}
                       </form>
@@ -525,27 +560,13 @@ export function Commerce({
                 </>
               )}
               {admin && section === "overview" && state.overview && (
-                <section>
-                  <h2>Overview</h2>
-                  <p>
-                    {state.overview.customers} customers &middot;{" "}
-                    {state.overview.orders} orders &middot;{" "}
-                    {state.overview.awaiting} awaiting payment &middot;{" "}
-                    {state.overview.paid} paid &middot;{" "}
-                    {state.overview.delivered} delivered
-                  </p>
-                  <p>{state.overview.failedAttempts} failed payment attempts</p>
-                  {Object.entries(state.overview.grossByCurrency).map(
-                    ([c, n]) => (
-                      <p key={c}>
-                        Gross paid including delivery and tax: {money(n, c)}
-                      </p>
-                    ),
-                  )}
-                </section>
+                <AdminDashboard
+                  overview={state.overview}
+                  orders={state.orders ?? []}
+                />
               )}
               {(!admin ||
-                ["orders", "overview", "transactions"].includes(section)) && (
+                ["orders", "transactions"].includes(section)) && (
                 <section>
                   <h2>
                     {section === "transactions" ? "Transactions" : "Orders"}
@@ -624,12 +645,14 @@ export function Commerce({
                         {o.invoice_number && (
                           <form onSubmit={submit}>
                             <input type="hidden" name="order" value={o.id} />
-                            <button value="files">Available files</button>
+                            <Btn action="files" {...act}>
+                              Available files
+                            </Btn>
                           </form>
                         )}
                         {o.invoice_number&&<details><summary>Share order update</summary><form onSubmit={submit}>
                         <input type="hidden" name="order" value={o.id}/><label>Document or update<select name="kind"><option value="invoice">Invoice</option>{admin&&o.tracking&&<option value="dispatch">Shipment</option>}</select></label>
-                        <label>Delivery channel<select name="channel"><option value="email">Email</option><option value="whatsapp">WhatsApp with consent</option></select></label><button value="share">Send update</button>
+                        <label>Delivery channel<select name="channel"><option value="email">Email</option><option value="whatsapp">WhatsApp with consent</option></select></label><Btn action="share" {...act}>Send update</Btn>
                         </form></details>}
                         {files[o.id]?.length === 0 && (
                           <p>Preparing files. Check again shortly.</p>
@@ -637,7 +660,9 @@ export function Commerce({
                         {files[o.id]?.map((f) => (
                           <form key={f.id} onSubmit={submit}>
                             <input type="hidden" name="file" value={f.id} />
-                            <button value="download">Download {f.label}</button>
+                            <Btn action="download" {...act}>
+                              Download {f.label}
+                            </Btn>
                           </form>
                         ))}
                         {o.courier && (
@@ -657,15 +682,15 @@ export function Commerce({
                           o.totals.fixture && (
                             <form onSubmit={submit}>
                               <input name="order" type="hidden" value={o.id} />
-                              <button value="sandbox-checkout">
+                              <Btn action="sandbox-checkout" {...act}>
                                 Open gateway test checkout
-                              </button>
-                              <button value="fixture-payment">
+                              </Btn>
+                              <Btn action="fixture-payment" {...act}>
                                 Simulate successful payment
-                              </button>
-                              <button value="fixture-decline">
+                              </Btn>
+                              <Btn action="fixture-decline" {...act}>
                                 Simulate failed payment
-                              </button>
+                              </Btn>
                             </form>
                           )}
                         {admin &&
@@ -686,11 +711,11 @@ export function Commerce({
                                     : "Delivered"
                                 }
                               />
-                              <button value="advance">
+                              <Btn action="advance" {...act}>
                                 {o.status === "Confirmed"
                                   ? "Start processing"
                                   : "Mark delivered"}
-                              </button>
+                              </Btn>
                             </form>
                           )}
                         {admin &&
@@ -714,7 +739,7 @@ export function Commerce({
                                 Tracking URL
                                 <input name="url" type="url" required />
                               </label>
-                              <button value={o.status==="Shipped"?"correct":"dispatch"}>{o.status==="Shipped"?"Correct shipment":"Dispatch order"}</button>
+                              <Btn action={o.status === "Shipped" ? "correct" : "dispatch"} {...act}>{o.status === "Shipped" ? "Correct shipment" : "Dispatch order"}</Btn>
                             </form>
                           )}
                       </article>

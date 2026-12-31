@@ -1,5 +1,53 @@
 "use client";
-import type { FormEventHandler } from "react";
+import type { FormEventHandler, ReactNode } from "react";
+
+/** Action state shared by every commerce button. */
+export interface ActionState {
+  /** The action value currently in flight, or null. */
+  pending?: string | null;
+  /** The action value that just succeeded (flashes a tick), or null. */
+  done?: string | null;
+}
+
+/**
+ * A submit button that reflects the shared action lifecycle: it shows a spinner
+ * while its own `action` is running, a tick just after it succeeds, and is
+ * disabled whenever any action is in flight. The visible label never changes,
+ * so the accessible name stays stable.
+ */
+export function Btn({
+  action,
+  children,
+  pending = null,
+  done = null,
+  formNoValidate,
+}: {
+  action: string;
+  children: ReactNode;
+  formNoValidate?: boolean;
+} & ActionState) {
+  const loading = pending === action;
+  const success = !loading && done === action;
+  return (
+    <button
+      value={action}
+      disabled={pending !== null && pending !== undefined}
+      formNoValidate={formNoValidate}
+      data-loading={loading || undefined}
+      data-done={success || undefined}
+      aria-busy={loading || undefined}
+    >
+      {loading && <span className="btn-spin" aria-hidden />}
+      {success && (
+        <span className="btn-check" aria-hidden>
+          ✓
+        </span>
+      )}
+      {children}
+    </button>
+  );
+}
+
 export type Address = {
   id: string;
   label: string;
@@ -15,11 +63,13 @@ export function AccountFields({
   addresses,
   profile,
   submit,
+  pending,
+  done,
 }: {
   addresses: Address[];
   profile?: Profile;
   submit: FormEventHandler<HTMLFormElement>;
-}) {
+} & ActionState) {
   return (
     <details>
       <summary>Profile, addresses and message preferences</summary>
@@ -45,7 +95,9 @@ export function AccountFields({
           />{" "}
           I agree to WhatsApp updates about my orders
         </label>
-        <button value="profile">Save preferences</button>
+        <Btn action="profile" pending={pending} done={done}>
+          Save preferences
+        </Btn>
       </form>
       {[
         ...addresses,
@@ -75,11 +127,18 @@ export function AccountFields({
             />{" "}
             Default delivery address
           </label>
-          <button value="address">Save address</button>
+          <Btn action="address" pending={pending} done={done}>
+            Save address
+          </Btn>
           {a.id && (
-            <button value="remove-address" formNoValidate>
+            <Btn
+              action="remove-address"
+              pending={pending}
+              done={done}
+              formNoValidate
+            >
               Remove address
-            </button>
+            </Btn>
           )}
         </form>
       ))}
@@ -90,11 +149,13 @@ export function Coupons({
   submit,
   codes,
   section,
+  pending,
+  done,
 }: {
   submit: FormEventHandler<HTMLFormElement>;
   codes: string[];
   section: string;
-}) {
+} & ActionState) {
   return (
     <details open={section !== "overview"}>
       <summary>Coupons and reporting</summary>
@@ -147,7 +208,9 @@ export function Coupons({
             <label>
               <input type="checkbox" name="enabled" defaultChecked /> Enabled
             </label>
-            <button value="coupon">Save coupon</button>
+            <Btn action="coupon" pending={pending} done={done}>
+              Save coupon
+            </Btn>
           </form>
         </>
       )}
@@ -170,8 +233,12 @@ export function Coupons({
               <option value="coupons">Coupon savings</option>
             </select>
           </label>
-          <button value="report">Download CSV</button>
-          <button value="workbook">Download XLSX</button>
+          <Btn action="report" pending={pending} done={done}>
+            Download CSV
+          </Btn>
+          <Btn action="workbook" pending={pending} done={done}>
+            Download XLSX
+          </Btn>
         </form>
       )}
     </details>

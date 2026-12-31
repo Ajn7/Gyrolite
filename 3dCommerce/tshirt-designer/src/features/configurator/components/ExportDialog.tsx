@@ -2,6 +2,7 @@
 
 import { Download, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { useAction } from "@/lib/useAction";
 import { downloadDataUrl } from "../engine/ExportEngine";
 
 interface ExportDialogProps {
@@ -64,23 +65,44 @@ export function ExportDialog({
                   </div>
                 )}
               </div>
-              <Button
-                variant="outline"
-                size="sm"
-                className="w-full"
-                disabled={!images[side]}
-                onClick={() =>
-                  images[side] &&
-                  downloadDataUrl(images[side]!, `${slug}-${side}.png`)
-                }
-              >
-                <Download className="h-4 w-4" />
-                Download {side}
-              </Button>
+              <DownloadButton
+                side={side}
+                dataUrl={images[side]}
+                fileName={`${slug}-${side}.png`}
+              />
             </div>
           ))}
         </div>
       </div>
     </div>
+  );
+}
+
+/** Download button that flashes a success tick once the file is saved. */
+function DownloadButton({
+  side,
+  dataUrl,
+  fileName,
+}: {
+  side: "front" | "back";
+  dataUrl: string | null;
+  fileName: string;
+}) {
+  const download = useAction(() => {
+    if (!dataUrl) throw new Error("No image");
+    downloadDataUrl(dataUrl, fileName);
+  });
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      className="w-full"
+      disabled={!dataUrl}
+      status={download.status === "idle" ? undefined : download.status}
+      onClick={() => void download.run()}
+    >
+      {download.status === "idle" && <Download className="h-4 w-4" />}
+      Download {side}
+    </Button>
   );
 }

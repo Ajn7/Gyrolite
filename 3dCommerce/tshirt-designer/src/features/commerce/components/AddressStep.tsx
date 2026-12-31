@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Loader2 } from "lucide-react";
 import type { AddressClient, SavedAddress } from "../client";
 import { NewAddressForm } from "./NewAddressForm";
 import { formatAddress, type AddressForm } from "../lib/address";
@@ -16,6 +17,7 @@ export function AddressStep({ client, onSelect }: AddressStepProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const [removingId, setRemovingId] = useState<string | null>(null);
 
   const choose = (address: SavedAddress) => {
     setSelectedId(address.id);
@@ -34,12 +36,15 @@ export function AddressStep({ client, onSelect }: AddressStepProps) {
 
   const remove = async (address: SavedAddress) => {
     setProblem(null);
+    setRemovingId(address.id);
     try {
       await client.removeAddress(address.id);
     } catch (error) {
       setProblem(`Couldn't remove this address. ${(error as Error).message}`);
+      setRemovingId(null);
       return;
     }
+    setRemovingId(null);
     const rest = saved.filter((a) => a.id !== address.id);
     setSaved(rest);
     if (address.id !== selectedId) return;
@@ -73,9 +78,14 @@ export function AddressStep({ client, onSelect }: AddressStepProps) {
             <button
               type="button"
               onClick={() => void remove(a)}
+              disabled={removingId === a.id}
+              aria-busy={removingId === a.id || undefined}
               aria-label={`Remove ${a.label} address`}
-              className="meta absolute right-4 top-4 z-10 text-neutral-500 underline-offset-4 hover:text-neutral-900 hover:underline"
+              className="meta absolute right-4 top-4 z-10 inline-flex items-center gap-1 text-neutral-500 underline-offset-4 hover:text-neutral-900 hover:underline disabled:opacity-50"
             >
+              {removingId === a.id && (
+                <Loader2 aria-hidden className="h-3 w-3 animate-spin" />
+              )}
               Remove
             </button>
             <label

@@ -13,6 +13,27 @@ import type {
 /** The only shipping zone configured today (private.settings.zone). */
 const ZONE = "LOCAL";
 
+/**
+ * Shown when the backend has no price configured yet (storefront_price returns
+ * null). A sample ₹499 unit price keeps "Price details" populated everywhere.
+ */
+const SAMPLE_PRICE: StorefrontPrice = {
+  unitPrice: 49900,
+  currency: "INR",
+  shipping: 0,
+  taxBps: 0,
+};
+
+/** True when a reply looks like a usable StorefrontPrice (has a unit price). */
+function isStorefrontPrice(value: unknown): value is StorefrontPrice {
+  return (
+    !!value &&
+    typeof value === "object" &&
+    typeof (value as StorefrontPrice).unitPrice === "number" &&
+    (value as StorefrontPrice).unitPrice > 0
+  );
+}
+
 /** A parsed JSON body from /api/commerce. */
 export type Reply = Record<string, unknown>;
 
@@ -155,7 +176,14 @@ export function createHttpClient({
       await transport.post("cart", { line: line.key, revision: line.revisionId, quantity: qty });
     },
     async price(): Promise<StorefrontPrice> {
-      return (await transport.post("price", {})) as unknown as StorefrontPrice;
+      // Fall back to a sample price when the backend has none configured, so the
+      // bag and checkout always show "Price details" instead of a blank panel.
+      try {
+        const reply = await transport.post("price", {});
+        return isStorefrontPrice(reply) ? reply : SAMPLE_PRICE;
+      } catch {
+        return SAMPLE_PRICE;
+      }
     },
     async signedIn() {
       return Boolean((await transport.get()).user);

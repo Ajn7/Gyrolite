@@ -64,6 +64,7 @@ export function NewAddressForm({ onSave }: NewAddressFormProps) {
   const [form, setForm] = useState<AddressForm>(EMPTY);
   const [errors, setErrors] = useState<AddressErrors>({});
   const [isDefault, setIsDefault] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const set = <K extends keyof AddressForm>(key: K, value: AddressForm[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
@@ -73,7 +74,13 @@ export function NewAddressForm({ onSave }: NewAddressFormProps) {
     const found = validateAddress(form);
     setErrors(found);
     if (Object.keys(found).length > 0) return;
-    await onSave(form, isDefault);
+    setSaving(true);
+    try {
+      await onSave(form, isDefault);
+    } finally {
+      // If onSave unmounts this form (common), this is a harmless no-op.
+      setSaving(false);
+    }
   };
 
   const describe = (field: keyof AddressForm) =>
@@ -160,7 +167,7 @@ export function NewAddressForm({ onSave }: NewAddressFormProps) {
         />
         Make this my default address
       </label>
-      <Button type="submit" size="lg" className="sm:col-span-2">
+      <Button type="submit" size="lg" className="sm:col-span-2" loading={saving}>
         Save address
       </Button>
     </form>

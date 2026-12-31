@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { Loader2 } from "lucide-react";
 import type { Quote, QuoteClient } from "../client";
 import { formatINR } from "../lib/money";
 import { couponMessage } from "../lib/coupon";
@@ -14,6 +15,8 @@ export function PriceSummary({ client, onQuote }: PriceSummaryProps) {
   const [quote, setQuote] = useState<Quote | null>(null);
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
+  const [applying, setApplying] = useState(false);
+  const [removing, setRemoving] = useState(false);
 
   const load = async (coupon: string) => {
     const next = await client.quote(coupon);
@@ -29,11 +32,24 @@ export function PriceSummary({ client, onQuote }: PriceSummaryProps) {
 
   const apply = async (e: FormEvent) => {
     e.preventDefault();
+    setApplying(true);
     try {
       await load(code.trim());
       setError("");
     } catch (err) {
       setError(couponMessage((err as Error).message));
+    } finally {
+      setApplying(false);
+    }
+  };
+
+  const removeCoupon = async () => {
+    setCode("");
+    setRemoving(true);
+    try {
+      await load("");
+    } finally {
+      setRemoving(false);
     }
   };
 
@@ -53,8 +69,11 @@ export function PriceSummary({ client, onQuote }: PriceSummaryProps) {
         />
         <button
           type="submit"
-          className="h-10 border border-neutral-900 px-4 text-sm font-semibold hover:bg-neutral-900 hover:text-white"
+          disabled={applying}
+          aria-busy={applying || undefined}
+          className="inline-flex h-10 items-center gap-1.5 border border-neutral-900 px-4 text-sm font-semibold hover:bg-neutral-900 hover:text-white disabled:opacity-40"
         >
+          {applying && <Loader2 aria-hidden className="h-4 w-4 animate-spin" />}
           Apply
         </button>
       </form>
@@ -69,12 +88,12 @@ export function PriceSummary({ client, onQuote }: PriceSummaryProps) {
           <button
             type="button"
             aria-label="Remove coupon"
-            onClick={() => {
-              setCode("");
-              void load("");
-            }}
-            className="text-xs font-semibold uppercase tracking-wide text-neutral-500 hover:text-red-600"
+            onClick={() => void removeCoupon()}
+            disabled={removing}
+            aria-busy={removing || undefined}
+            className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-neutral-500 hover:text-red-600 disabled:opacity-40"
           >
+            {removing && <Loader2 aria-hidden className="h-3 w-3 animate-spin" />}
             Remove
           </button>
         </div>

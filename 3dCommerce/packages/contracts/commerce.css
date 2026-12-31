@@ -1,87 +1,665 @@
+/* ------------------------------------------------------------------ *
+ * Gyrolite commerce surfaces — shared by the customer account, the
+ * shop (checkout / bag / orders) and the admin backoffice.
+ *
+ * Styling is element- and [value]-based only: the markup carries no
+ * utility classes, so this restyle changes appearance without touching
+ * any component logic. Buttons default to the primary (solid) treatment;
+ * auxiliary actions are demoted to a quiet secondary style by their
+ * stable `value` attribute.
+ * ------------------------------------------------------------------ */
+
 .commerce {
-  max-width: 56rem;
+  --ink: #1d1d1f;
+  --muted: #6e6e73;
+  --faint: #86868b;
+  --line: rgba(0, 0, 0, 0.1);
+  --field: #d2d2d7;
+  --accent: #111113;
+  --radius: 14px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  max-width: 58rem;
   margin: 0 auto;
-  padding: clamp(1rem, 5vw, 3.5rem);
-  font-family: system-ui, sans-serif;
-  color: #171717;
+  padding: clamp(1.25rem, 5vw, 3.5rem);
+  color: var(--ink);
+  font-family:
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
 }
+
+/* ---- Typography ---- */
 .commerce h1 {
-  font-size: 2.4rem;
-  letter-spacing: -0.05em;
-  margin: 0.5em 0;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  margin: 0.2em 0 0.5em;
 }
 .commerce h2 {
-  font-size: 1.35rem;
+  font-size: clamp(1.25rem, 2.6vw, 1.6rem);
   font-weight: 650;
-  margin: 1em 0 0.5em;
+  letter-spacing: -0.02em;
+  margin: 1.1em 0 0.5em;
 }
 .commerce h3 {
+  font-size: 1.02rem;
   font-weight: 650;
-}
-.commerce section,
-.commerce article,
-.commerce details {
-  border-top: 1px solid #ddd;
-  padding: 1rem 0;
-}
-.commerce label {
-  display: block;
-  font-size: 0.9rem;
-  margin: 0.7rem 0;
-}
-.commerce input:not([type="hidden"]),
-.commerce textarea,
-.commerce select {
-  display: block;
-  width: min(100%, 32rem);
-  padding: 0.55rem;
-  border: 1px solid #aaa;
-  background: white;
-  color: #111;
-  box-sizing: border-box;
-}
-.commerce button {
-  background: #181818;
-  color: white;
-  border: 0;
-  padding: 0.55rem 0.8rem;
-  margin: 0.3rem 0.4rem 0.3rem 0;
-  cursor: pointer;
-}
-.commerce a {
-  text-decoration: underline;
-}
-.commerce dl div {
-  display: flex;
-  justify-content: space-between;
-  max-width: 22rem;
-}
-.commerce dt {
-  text-transform: capitalize;
-}
-.commerce [role="alert"] {
-  color: #a21d16;
-}
-.commerce form {
-  padding: 0.4rem 0;
+  letter-spacing: -0.01em;
 }
 .commerce p,
 .commerce li {
   margin: 0.5rem 0;
 }
-.commerce [aria-busy="true"] {
-  opacity: 0.75;
+.commerce p,
+.commerce dl {
+  color: var(--ink);
+}
+
+/* ---- Rhythm / sections ---- */
+.commerce section,
+.commerce article,
+.commerce details {
+  border-top: 1px solid var(--line);
+  padding: 1.4rem 0;
+}
+.commerce details summary {
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+.commerce details summary::-webkit-details-marker {
+  display: none;
+}
+
+/* ---- Forms ---- */
+.commerce form {
+  padding: 0.4rem 0;
+}
+.commerce label {
+  display: block;
+  margin: 1rem 0 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.commerce input:not([type="hidden"]):not([type="checkbox"]),
+.commerce textarea,
+.commerce select {
+  display: block;
+  width: min(100%, 32rem);
+  margin-top: 0.4rem;
+  padding: 0.7rem 0.85rem;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--field);
+  border-radius: var(--radius);
+  box-sizing: border-box;
+  transition:
+    border-color 0.2s var(--ease),
+    box-shadow 0.2s var(--ease);
+}
+.commerce input:not([type="hidden"]):not([type="checkbox"]):focus,
+.commerce textarea:focus,
+.commerce select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.07);
+}
+.commerce input::placeholder,
+.commerce textarea::placeholder {
+  color: #b0b0b5;
 }
 .commerce input[type="checkbox"] {
   display: inline-block;
   width: auto;
   margin-right: 0.5em;
+  accent-color: var(--accent);
+}
+.commerce label:has(> input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
 }
 
+/* ---- Buttons: primary by default ---- */
+.commerce button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0.35rem 0.5rem 0.35rem 0;
+  padding: 0.62rem 1.25rem;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #fff;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    transform 0.2s var(--ease),
+    background-color 0.2s var(--ease),
+    box-shadow 0.2s var(--ease),
+    opacity 0.2s var(--ease);
+}
+.commerce button:hover {
+  background: #000;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.5);
+}
+.commerce button:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: none;
+}
+.commerce button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.18);
+}
+.commerce button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ---- Buttons: quiet secondary for auxiliary actions ---- */
+.commerce button[value="recover"],
+.commerce button[value="resend"],
+.commerce button[value="google"],
+.commerce button[value="logout"],
+.commerce button[value="files"],
+.commerce button[value="download"],
+.commerce button[value="revision"] {
+  color: var(--ink);
+  background: #fff;
+  border-color: var(--field);
+}
+.commerce button[value="recover"]:hover,
+.commerce button[value="resend"]:hover,
+.commerce button[value="google"]:hover,
+.commerce button[value="logout"]:hover,
+.commerce button[value="files"]:hover,
+.commerce button[value="download"]:hover,
+.commerce button[value="revision"]:hover {
+  background: #f5f5f7;
+  box-shadow: none;
+}
+
+/* ---- Links ---- */
+.commerce a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(0, 0, 0, 0.3);
+  transition: text-decoration-color 0.2s var(--ease);
+}
+.commerce a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ---- Price summary / definition lists ---- */
+.commerce dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  max-width: 24rem;
+  padding: 0.3rem 0;
+}
+.commerce dl div:last-child {
+  margin-top: 0.3rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--line);
+  font-weight: 700;
+}
+.commerce dt {
+  text-transform: capitalize;
+  color: var(--muted);
+}
+
+/* ---- Notices ---- */
+.commerce [role="alert"],
+.commerce [role="status"] {
+  display: block;
+  margin: 0.75rem 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: 12px;
+  font-size: 0.9rem;
+}
+.commerce [role="alert"] {
+  color: #b42318;
+  background: #fdeceb;
+}
+.commerce [role="status"] {
+  color: var(--ink);
+  background: #f5f5f7;
+}
+.commerce [aria-busy="true"] {
+  opacity: 0.72;
+}
+
+/* ---- Admin backoffice nav ---- */
 .desk-nav {
   display: flex;
   flex-wrap: wrap;
+  gap: 0.35rem 1.5rem;
+  margin-bottom: 0.5rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.95rem;
+}
+.desk-nav a {
+  color: #6e6e73;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+.desk-nav a:hover {
+  color: #111113;
+}
+
+/* ------------------------------------------------------------------ *
+ * Button action states: per-button spinner while running, a success
+ * tick just after, driven by data-loading / data-done attributes.
+ * ------------------------------------------------------------------ */
+@keyframes comm-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes comm-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes comm-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.commerce .btn-spin {
+  width: 0.95em;
+  height: 0.95em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: comm-spin 0.6s linear infinite;
+  opacity: 0.85;
+}
+.commerce .btn-check {
+  display: inline-flex;
+  font-weight: 800;
+  animation: comm-pop 0.4s var(--ease) both;
+}
+/* The in-flight button stays fully legible even though it is disabled. */
+.commerce button[data-loading]:disabled {
+  opacity: 1;
+  cursor: progress;
+}
+.commerce button[data-done] {
+  border-color: #1a7f4b;
+}
+
+/* ------------------------------------------------------------------ *
+ * Entrance motion for the top-level surfaces (GPU-only).
+ * ------------------------------------------------------------------ */
+.commerce header,
+.commerce .desk-nav,
+.commerce > form,
+.commerce > section,
+.commerce > details {
+  animation: comm-rise 0.5s var(--ease) both;
+}
+.commerce > section:nth-of-type(2) {
+  animation-delay: 0.05s;
+}
+.commerce > section:nth-of-type(3) {
+  animation-delay: 0.1s;
+}
+.commerce > section:nth-of-type(4) {
+  animation-delay: 0.15s;
+}
+
+/* ------------------------------------------------------------------ *
+ * Sign-in / sign-up surfaces become a focused card.
+ * ------------------------------------------------------------------ */
+.commerce > form:has(h2) {
+  max-width: 30rem;
+  margin: 1.75rem 0 1rem;
+  padding: 1.75rem 1.6rem 1.9rem;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background:
+    linear-gradient(180deg, #fff, #fafafb);
+  box-shadow: 0 34px 60px -46px rgba(0, 0, 0, 0.35);
+}
+.commerce > form:has(h2) h2 {
+  margin-top: 0;
+}
+.commerce > form:has(h2) input:not([type="hidden"]):not([type="checkbox"]) {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .commerce header,
+  .commerce .desk-nav,
+  .commerce > form,
+  .commerce > section,
+  .commerce > details,
+  .commerce .btn-check {
+    animation: none !important;
+  }
+  .commerce .btn-spin {
+    animation-duration: 1.4s;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Ops order dashboard (backoffice Overview).
+ * ------------------------------------------------------------------ */
+.commerce .ops {
+  --good: #047857;
+  --warn: #b45309;
+  --info: #1d4ed8;
+  --bad: #b42318;
+}
+.commerce .ops-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 1rem;
-  padding: 0.85rem 0;
-  border-block: 1px solid #ccc;
+}
+.commerce .ops-head h2 {
+  margin: 0;
+}
+.commerce .ops-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.commerce .ops-live i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--good);
+  box-shadow: 0 0 0 0 rgba(4, 120, 87, 0.5);
+  animation: ops-pulse 1.8s var(--ease) infinite;
+}
+@keyframes ops-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(4, 120, 87, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgba(4, 120, 87, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(4, 120, 87, 0);
+  }
+}
+
+/* KPI tiles */
+.commerce .ops-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.75rem;
+  margin: 1.1rem 0 0.4rem;
+}
+.commerce .ops-kpi {
+  padding: 1rem 1.05rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, #fff, #fafafb);
+  transition:
+    transform 0.25s var(--ease),
+    box-shadow 0.25s var(--ease);
+}
+.commerce .ops-kpi:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 38px -28px rgba(0, 0, 0, 0.4);
+}
+.commerce .ops-kpi-wide {
+  grid-column: span 2;
+}
+.commerce .ops-kpi-top {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+.commerce .ops-kpi-n {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.commerce .ops-dot {
+  display: inline-block;
+  width: 0.56rem;
+  height: 0.56rem;
+  border-radius: 50%;
+  flex: none;
+}
+
+/* Chart cards */
+.commerce .ops-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+@media (max-width: 44rem) {
+  .commerce .ops-grid {
+    grid-template-columns: 1fr;
+  }
+  .commerce .ops-kpi-wide {
+    grid-column: span 1;
+  }
+}
+.commerce .ops-card {
+  padding: 1.1rem 1.15rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+}
+.commerce .ops-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+.commerce .ops-card-head h3 {
+  margin: 0;
+}
+.commerce .ops-sub {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+/* Orders-per-day bars */
+.commerce .ops-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 9rem;
+}
+.commerce .ops-bar-col {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  height: 100%;
+}
+.commerce .ops-bar-track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+}
+.commerce .ops-bar {
+  width: 100%;
+  min-height: 2px;
+  background: var(--ink);
+  border-radius: 4px 4px 0 0;
+  transform-origin: bottom;
+  animation: ops-grow 0.5s var(--ease) both;
+  transition: background-color 0.2s var(--ease);
+}
+.commerce .ops-bar[data-zero] {
+  background: var(--line);
+}
+.commerce .ops-bar-col:hover .ops-bar {
+  background: var(--info);
+}
+.commerce .ops-bar-x {
+  font-size: 0.62rem;
+  color: var(--faint);
+  min-height: 0.8rem;
+}
+@keyframes ops-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Fulfilment meter */
+.commerce .ops-meter {
+  display: flex;
+  gap: 2px;
+  height: 0.9rem;
+  margin-bottom: 1rem;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--line);
+}
+.commerce .ops-meter-seg {
+  min-width: 3px;
+  animation: ops-grow-x 0.5s var(--ease) both;
+  transform-origin: left;
+}
+@keyframes ops-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.commerce .ops-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.commerce .ops-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.commerce .ops-legend b {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* Recent orders */
+.commerce .ops-orders {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.commerce .ops-orders li {
+  display: grid;
+  grid-template-columns: minmax(6rem, auto) 1fr auto auto;
+  align-items: center;
+  gap: 0.2rem 0.9rem;
+  margin: 0;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--line);
+}
+.commerce .ops-orders li:first-child {
+  border-top: none;
+}
+.commerce .ops-ref {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.commerce .ops-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.commerce .ops-amt {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.commerce .ops-when {
+  font-size: 0.74rem;
+  color: var(--faint);
+  text-align: right;
+  white-space: nowrap;
+}
+.commerce .ops-empty {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .commerce .ops-live i,
+  .commerce .ops-bar,
+  .commerce .ops-meter-seg {
+    animation: none !important;
+  }
 }

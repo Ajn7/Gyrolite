@@ -10,7 +10,14 @@ import { ShirtModel } from "./ShirtModel";
 import { CLASSIC_TEE } from "../config/products";
 
 /** Auto-rotating showcase shirt for the landing hero. */
-export function HeroShirt({ color = "#1c1c1e" }: { color?: string }) {
+export function HeroShirt({
+  color = "#1c1c1e",
+  enableRotate = true,
+}: {
+  color?: string;
+  /** Disable manual drag-rotate (e.g. on touch) so the page can scroll freely. */
+  enableRotate?: boolean;
+}) {
   return (
     <Canvas
       shadows
@@ -36,6 +43,7 @@ export function HeroShirt({ color = "#1c1c1e" }: { color?: string }) {
         />
       </Suspense>
       <OrbitControls
+        enableRotate={enableRotate}
         enablePan={false}
         enableZoom={false}
         target={[0, -0.1, 0]}

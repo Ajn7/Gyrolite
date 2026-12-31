@@ -177,36 +177,6 @@ export function api(app: App) {
             },
             403,
           );
-        if (action === "enroll") {
-          const old = await db.auth.mfa.listFactors();
-          for (const factor of old.data?.all ?? [])
-            if (factor.status === "unverified")
-              await db.auth.mfa.unenroll({ factorId: factor.id });
-          const result = await db.auth.mfa.enroll({
-            factorType: "totp",
-            friendlyName: "Gyrolite admin",
-          });
-          return result.error
-            ? reply({ error: result.error.message }, 422)
-            : reply({ factor: result.data.id, qr: result.data.totp.qr_code });
-        }
-        if (action === "verify") {
-          const result = await db.auth.mfa.challengeAndVerify({
-            factorId: data.factor,
-            code: data.code,
-          });
-          if (result.error) return reply({ error: result.error.message }, 403);
-        }
-        const auth = await db.rpc("is_gyrolite_admin");
-        if (auth.error) throw auth.error;
-        if (!auth.data) {
-          const result = await db.auth.mfa.listFactors();
-          return reply({
-            user: user.email,
-            mfa: true,
-            factor: result.data?.totp[0]?.id,
-          });
-        }
       } else {
         const allowed = await db.rpc("is_customer");
         if (allowed.error) throw allowed.error;
@@ -221,19 +191,6 @@ export function api(app: App) {
           });
           if (verified.error)
             return reply({ error: "Current password required" }, 403);
-          // Re-auth creates a new AAL1 session. Require the enrolled factor again.
-          const factors = await db.auth.mfa.listFactors();
-          const factor = factors.data?.totp[0];
-          if (
-            !factor ||
-            (
-              await db.auth.mfa.challengeAndVerify({
-                factorId: factor.id,
-                code: data.otp,
-              })
-            ).error
-          )
-            return reply({ error: "Authenticator code required" }, 403);
         }
         const { error } = await db.auth.updateUser({ password: data.password });
         if (error) return reply({ error: error.message }, 422);

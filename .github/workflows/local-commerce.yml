@@ -1,0 +1,34 @@
+name: Local commerce
+on: [push, pull_request]
+jobs:
+  local:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: 3dCommerce
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: 3dCommerce/package-lock.json
+      - run: npm ci
+      - run: npm run lint && npm run typecheck && npm test && npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx supabase start
+      - run: npm run setup:local && npm run db:migrate && npm run db:seed:test
+      - run: docker compose --env-file infra/.env.local -f infra/compose.yml up -d --wait
+      - run: npm run test:coupon-race
+      - run: npm run fixtures:browser
+      - name: Verify customer, admin, object store and worker
+        run: |
+          npm run dev > "$RUNNER_TEMP/gyrolite-dev.log" 2>&1 &
+          runner=$!
+          trap 'kill "$runner" 2>/dev/null || true' EXIT
+          for i in {1..120}; do
+            if curl -fsS http://127.0.0.1:3001/api/commerce >/dev/null && curl -fsS http://127.0.0.1:3000/api/commerce >/dev/null; then break; fi
+            sleep 2
+          done
+          npm run test:stack

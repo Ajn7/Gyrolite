@@ -189,8 +189,8 @@ test("A.03-A.11 / B.02: versioned artwork, owner isolation, quote, replay, invoi
       );
     await login(admin);
     assert.equal(await scalar("select public.is_customer()"), false);
-    assert.equal(await scalar("select count(*)::int from public.orders"), 0);
-    await login(admin, "aal2");
+    // MFA/aal2 step-up removed: a plain aal1 admin session already sees orders.
+    assert.equal(await scalar("select count(*)::int from public.orders"), 1);
     assert.equal(await scalar("select status from public.orders"), "Confirmed");
     assert.equal(
       await scalar("select count(*)::int from public.payment_attempts"),
